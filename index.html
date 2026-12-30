@@ -1,0 +1,3377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中美 AI 三轴玻璃盒沙盘 · SFD v2.1（60,000 次 CRN 配对实证）</title>
+<style>
+/* ==========================================================================
+   OFFICIAL THEME: 暗室宣纸 · 精密仪盘（VIDEO-SD-012 B路主色板 + A路调度台 + C路叙事）
+   主底 #14171A / 沙盘底 #1C2127 (+4%零闪屏) / 主字 #ECE8DF (14.2:1)
+   语义色：焦琥珀 #E29B3B (物理/账单) | 青瓷蓝 #4AA8B5 (实体/造血) | 朱砂 #C94A38 (墙/预警<=5%)
+   ========================================================================== */
+:root {
+  --bg-page: #101316;
+  --bg-stage: #14171A;
+  --bg-panel: #1C2127;
+  --bg-panel-2: #232931;
+  --bg-hover: #2B333D;
+  --border: #2E353D;
+  --border-strong: #46515E;
+
+  --text-main: #ECE8DF;
+  --text-sub: #B6B3AA;
+  --text-muted: #7D858E;
+
+  --accent-us: #E29B3B;
+  --accent-cn: #C94A38;
+  --accent-fast: #E29B3B;
+  --accent-deep: #4AA8B5;
+  --accent-cash: #4AA8B5;
+  --accent-warn: #C94A38;
+  --accent-loop-r: #4AA8B5;
+  --accent-loop-b: #E29B3B;
+
+  --font-serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --font-sans: "Source Han Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 16:9 Zero-Scroll Stage Container */
+.viewport-wrap {
+  width: 100vw; height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 0%, #16223b 0%, var(--bg-page) 72%);
+}
+.stage {
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  background: var(--bg-stage);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: grid;
+  grid-template-rows: 48px 42px 1fr 48px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* Header Bar */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  gap: 10px;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-badge {
+  background: linear-gradient(135deg, #0284c7, #6366f1);
+  color: #fff; font-size: 11px; font-weight: 700;
+  padding: 3px 8px; border-radius: 99px; letter-spacing: 0.4px; white-space: nowrap;
+}
+.brand-title {
+  font-size: 14px; font-weight: 700; letter-spacing: 0.2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.brand-sub { font-size: 11px; color: var(--text-sub); white-space: nowrap; }
+
+.topbar-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+/* Segmented Mode Switch */
+.seg-switch {
+  display: inline-flex; background: var(--bg-stage);
+  border: 1px solid var(--border); border-radius: 8px; padding: 2px;
+}
+.seg-btn {
+  border: none; background: transparent; color: var(--text-sub);
+  font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+  padding: 4px 10px; border-radius: 6px; cursor: pointer; transition: 0.15s;
+}
+.seg-btn.active {
+  background: #2563eb; color: #fff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+}
+
+.btn {
+  border: 1px solid var(--border); background: var(--bg-panel-2); color: var(--text-main);
+  font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+  padding: 5px 10px; border-radius: 7px; cursor: pointer; transition: 0.15s;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+}
+.btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+.btn.active { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+.btn-ghost { background: transparent; }
+
+/* Experiment Bar (6 CRN Experiments + Duel Quick-Focus) */
+.expbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; background: rgba(21, 30, 50, 0.72);
+  border-bottom: 1px solid var(--border); gap: 8px;
+}
+.exp-group { display: flex; align-items: center; gap: 5px; overflow-x: auto; }
+.exp-label { font-size: 11px; color: var(--text-muted); font-weight: 700; margin-right: 2px; white-space: nowrap; }
+.exp-pill {
+  border: 1px solid var(--border); background: var(--bg-stage); color: var(--text-sub);
+  font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 99px;
+  cursor: pointer; transition: 0.15s; white-space: nowrap; font-family: var(--font-sans);
+}
+.exp-pill:hover { border-color: var(--accent-us); color: var(--text-main); }
+.exp-pill.active {
+  background: rgba(56, 189, 248, 0.16); border-color: var(--accent-us); color: #e0f2fe;
+}
+.exp-pill.active-warn {
+  background: rgba(251, 113, 133, 0.18); border-color: var(--accent-warn); color: #ffe4e6;
+}
+.exp-pill.active-good {
+  background: rgba(52, 211, 153, 0.18); border-color: var(--accent-cash); color: #d1fae5;
+}
+
+.mc-badge {
+  display: flex; align-items: center; gap: 10px; font-size: 11.5px;
+  background: var(--bg-stage); border: 1px solid var(--border);
+  padding: 3px 10px; border-radius: 99px; white-space: nowrap;
+}
+.mc-badge strong { font-family: var(--font-mono); }
+
+/* Main Workspace Grid */
+.workspace {
+  display: grid;
+  grid-template-columns: 1.52fr 1fr;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Left Column: Interactive SFD Diagram */
+.diagram-pane {
+  position: relative;
+  display: flex; flex-direction: column;
+  border-right: 1px solid var(--border);
+  min-height: 0; overflow: hidden;
+  background: radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.05), transparent 55%),
+              radial-gradient(circle at 80% 75%, rgba(251, 113, 133, 0.05), transparent 55%),
+              var(--bg-stage);
+}
+.diagram-toolbar {
+  position: absolute; top: 8px; left: 10px; right: 10px; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between;
+  pointer-events: none;
+}
+.duel-pills { display: flex; gap: 5px; pointer-events: auto; flex-wrap: wrap; }
+.duel-btn {
+  border: 1px solid var(--border); background: rgba(15, 22, 38, 0.88);
+  color: var(--text-sub); font-size: 11px; font-weight: 600;
+  padding: 3px 8px; border-radius: 6px; cursor: pointer; backdrop-filter: blur(4px);
+}
+.duel-btn:hover { color: var(--text-main); border-color: var(--border-strong); }
+.duel-btn.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+.diagram-actions { display: flex; gap: 6px; pointer-events: auto; }
+
+.svg-wrap { flex: 1; width: 100%; height: 100%; position: relative; }
+svg#sfdSvg { width: 100%; height: 100%; display: block; cursor: default; }
+
+/* SVG Elements — NEVER use CSS transform:scale on translated <g> */
+.node-group { cursor: grab; transition: opacity 0.2s; }
+.node-group:active { cursor: grabbing; }
+.node-group.dimmed { opacity: 0.22; }
+.node-group.highlighted .node-box { stroke-width: 2.8px; filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.65)); }
+.node-group.alert-wall .node-box { stroke: var(--accent-warn) !important; stroke-width: 3px; filter: drop-shadow(0 0 10px rgba(251, 113, 133, 0.85)); }
+
+.node-box { stroke-width: 1.6px; transition: stroke-width 0.15s; }
+.node-title { font-size: 11.5px; font-weight: 700; fill: var(--text-main); pointer-events: none; }
+.node-val { font-family: var(--font-mono); font-size: 12px; font-weight: 700; pointer-events: none; }
+.node-sub { font-size: 9.5px; fill: var(--text-sub); pointer-events: none; }
+
+.loop-group { cursor: grab; transition: opacity 0.2s; }
+.loop-group:active { cursor: grabbing; }
+.loop-group.dimmed { opacity: 0.2; }
+.loop-group.highlighted .loop-ring { stroke-width: 3px; filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.8)); }
+.loop-label { font-family: var(--font-mono); font-size: 11px; font-weight: 800; pointer-events: none; }
+
+.edge-path { fill: none; transition: opacity 0.2s, stroke-width 0.15s; }
+.edge-path.dimmed { opacity: 0.12; }
+.edge-path.highlighted { stroke-width: 2.6px; opacity: 1; }
+.edge-pol { font-family: var(--font-mono); font-size: 11px; font-weight: 800; pointer-events: none; }
+.flow-pipe { fill: none; stroke: #475569; stroke-width: 4.5px; opacity: 0.55; }
+.flow-pipe-inner { fill: none; stroke: var(--bg-stage); stroke-width: 1.8px; }
+.flow-valve { fill: var(--bg-panel-2); stroke: #94a3b8; stroke-width: 1.3px; }
+
+/* Right Column: Charts + Inspector / Sliders */
+.right-pane {
+  display: grid;
+  grid-template-rows: 47% 53%;
+  min-height: 0; overflow: hidden;
+  background: var(--bg-panel);
+}
+
+/* Charts Card */
+.chart-section {
+  display: flex; flex-direction: column;
+  border-bottom: 1px solid var(--border);
+  padding: 8px 12px 6px 12px;
+  min-height: 0; overflow: hidden;
+}
+.chart-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 6px; gap: 6px;
+}
+.chart-tabs { display: flex; gap: 4px; }
+.ctab {
+  border: 1px solid var(--border); background: var(--bg-stage); color: var(--text-sub);
+  font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; cursor: pointer;
+}
+.ctab.active { background: var(--bg-hover); color: var(--text-main); border-color: var(--accent-us); }
+.kpi-strip { display: flex; gap: 8px; font-size: 11px; font-family: var(--font-mono); }
+.kpi-chip { padding: 2px 6px; border-radius: 5px; background: var(--bg-stage); border: 1px solid var(--border); }
+
+.canvas-box { flex: 1; position: relative; min-height: 0; }
+canvas#mainChart { width: 100%; height: 100%; display: block; }
+
+/* Lower Right: Inspector / Sliders Tabs */
+.lower-section {
+  display: flex; flex-direction: column;
+  min-height: 0; overflow: hidden;
+}
+.lower-tabs {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 12px 0 12px; border-bottom: 1px solid var(--border);
+  background: rgba(15, 22, 38, 0.45);
+}
+.ltab-group { display: flex; gap: 4px; }
+.ltab {
+  border: none; border-bottom: 2px solid transparent; background: transparent;
+  color: var(--text-sub); font-size: 12px; font-weight: 700;
+  padding: 5px 10px 7px 10px; cursor: pointer; font-family: var(--font-sans);
+}
+.ltab.active { color: var(--accent-us); border-bottom-color: var(--accent-us); }
+
+.lower-body {
+  flex: 1; overflow-y: auto; padding: 10px 12px;
+  scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent;
+}
+
+/* 3-Part Plain Language Node Card */
+.inspect-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+}
+.inspect-title { font-size: 14px; font-weight: 700; }
+.inspect-tag {
+  font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+  background: rgba(56, 189, 248, 0.16); color: var(--accent-us);
+}
+.part-grid { display: flex; flex-direction: column; gap: 7px; }
+.part-card {
+  background: var(--bg-stage); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px;
+}
+.part-k { font-size: 10.5px; font-weight: 700; color: var(--accent-fast); margin-bottom: 2px; }
+.part-v { font-size: 12px; line-height: 1.5; color: var(--text-main); }
+.mdl-code {
+  font-family: var(--font-mono); font-size: 11px; line-height: 1.45;
+  color: #bae6fd; background: #090e19; border: 1px solid var(--border);
+  border-radius: 7px; padding: 7px 9px; white-space: pre-wrap; word-break: break-word;
+  margin-top: 4px;
+}
+
+/* Sliders & Switches */
+.switch-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px;
+}
+.sw-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg-stage); border: 1px solid var(--border);
+  border-radius: 7px; padding: 6px 9px; cursor: pointer;
+}
+.sw-item span { font-size: 11.5px; font-weight: 600; }
+.sw-pill {
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+  padding: 2px 7px; border-radius: 99px;
+}
+.sw-on { background: rgba(251, 113, 133, 0.22); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.5); }
+.sw-off { background: rgba(148, 163, 184, 0.15); color: var(--text-sub); border: 1px solid var(--border); }
+
+.slider-list { display: flex; flex-direction: column; gap: 8px; }
+.sl-row { display: flex; flex-direction: column; gap: 3px; }
+.sl-top { display: flex; justify-content: space-between; font-size: 11.5px; }
+.sl-top .sl-val { font-family: var(--font-mono); color: var(--accent-us); font-weight: 700; }
+input[type="range"] {
+  width: 100%; accent-color: var(--accent-us); height: 4px; cursor: pointer;
+}
+
+/* Playback Footer */
+.footerbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; background: var(--bg-panel);
+  border-top: 1px solid var(--border); gap: 12px;
+}
+.play-controls { display: flex; align-items: center; gap: 10px; flex: 1; }
+.year-readout {
+  font-family: var(--font-mono); font-size: 15px; font-weight: 800;
+  color: var(--accent-fast); min-width: 64px;
+}
+.wall-status {
+  display: flex; align-items: center; gap: 8px; font-size: 11.5px; white-space: nowrap;
+}
+.status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+/* Recording Stage Mode (Mode B) — 16:9 Clean + 10vh Subtitle Safe Zone */
+.stage.rec-mode {
+  grid-template-rows: 40px 0px 1fr 10%;
+}
+.stage.rec-mode .expbar { display: none; }
+.stage.rec-mode .topbar .brand-sub,
+.stage.rec-mode .topbar .btn-audit-only { display: none; }
+.stage.rec-mode .footerbar {
+  background: linear-gradient(180deg, rgba(15, 22, 38, 0.25) 0%, rgba(11, 16, 27, 0.96) 100%);
+  border-top: 1px dashed rgba(148, 163, 184, 0.25);
+  align-items: flex-start; padding-top: 8px;
+}
+.rec-safe-hint {
+  display: none; position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+  font-size: 10.5px; color: rgba(158, 176, 207, 0.45); pointer-events: none;
+}
+.stage.rec-mode .rec-safe-hint { display: block; }
+
+/* Story Mode Simplifications */
+.stage.story-mode .mdl-only { display: none !important; }
+.stage.story-mode .node-sub { opacity: 0.75; }
+
+/* Act 0 Briefing Overlay & Scope Modal */
+.overlay {
+  position: absolute; inset: 0; z-index: 40;
+  background: rgba(8, 12, 22, 0.88); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.overlay.hidden { display: none; }
+.modal-card {
+  width: min(860px, 94%); max-height: 90%; overflow-y: auto;
+  background: var(--bg-panel); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg); padding: 22px 26px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+}
+.modal-kicker {
+  font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--accent-us);
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.modal-h1 { font-size: 21px; font-weight: 800; line-height: 1.3; margin-bottom: 10px; }
+.modal-lead { font-size: 13px; color: var(--text-sub); line-height: 1.6; margin-bottom: 16px; }
+.trio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.trio-box {
+  background: var(--bg-stage); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 14px;
+}
+.trio-num { font-family: var(--font-mono); font-size: 22px; font-weight: 800; margin: 4px 0; }
+.trio-title { font-size: 12px; font-weight: 700; color: var(--text-main); }
+.trio-desc { font-size: 11.5px; color: var(--text-sub); line-height: 1.45; }
+.rule-strip {
+  background: rgba(56, 189, 248, 0.08); border-left: 3px solid var(--accent-us);
+  padding: 9px 12px; border-radius: 0 8px 8px 0; font-size: 12px;
+  color: var(--text-sub); line-height: 1.55; margin-bottom: 16px;
+}
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.btn-primary {
+  background: linear-gradient(135deg, #2563eb, #0284c7); border: none; color: #fff;
+  padding: 8px 16px; font-size: 13px; font-weight: 700; border-radius: 8px; cursor: pointer;
+}
+.btn-primary:hover { filter: brightness(1.1); }
+
+.scope-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.scope-item {
+  background: var(--bg-stage); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.5; color: var(--text-sub);
+}
+.scope-item strong { color: var(--text-main); display: block; margin-bottom: 3px; }
+/* 暗室宣纸微粒 + 按钮/徽章覆写 + 下三分之一三格实验条 + 电路游鱼水印 */
+.viewport-wrap { background: radial-gradient(circle at 50% 0%, #1e242b 0%, var(--bg-page) 74%); }
+.stage::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 60;
+  opacity: 0.03; background-image: radial-gradient(#ECE8DF 0.7px, transparent 0.7px);
+  background-size: 4px 4px;
+}
+.brand-badge {
+  background: rgba(226, 155, 59, 0.16); border: 1px solid rgba(226, 155, 59, 0.55);
+  color: var(--accent-us); border-radius: 4px; display: inline-flex; align-items: center; gap: 5px;
+}
+.brand-title { font-family: var(--font-serif); font-size: 15px; }
+.seg-btn.active { background: var(--accent-cash); color: #14171A; font-weight: 800; box-shadow: none; }
+.btn.active { background: rgba(74, 168, 181, 0.22); border-color: var(--accent-cash); color: var(--text-main); }
+.duel-btn.active { background: rgba(226, 155, 59, 0.22); border-color: var(--accent-us); color: var(--text-main); }
+.btn-primary { background: linear-gradient(135deg, #E29B3B, #C98227); color: #14171A; }
+.lower-third-bar {
+  position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 6;
+  display: grid; grid-template-columns: 1.05fr 1.25fr 1.2fr;
+  background: rgba(20, 23, 26, 0.90); border: 1px solid var(--border-strong);
+  border-radius: 6px; overflow: hidden; font-size: 11.5px; pointer-events: none;
+}
+.lt-slot {
+  padding: 6px 10px; display: flex; align-items: center; gap: 7px;
+  border-right: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lt-slot:last-child { border-right: none; }
+.lt-k { color: var(--text-muted); font-size: 10.5px; font-weight: 700; }
+.lt-v { color: var(--text-main); font-weight: 700; font-family: var(--font-mono); }
+.fish-watermark {
+  position: absolute; top: 38px; right: 14px; z-index: 4; opacity: 0.22;
+  pointer-events: none; display: flex; align-items: center; gap: 5px;
+  font-size: 10px; color: var(--text-main); letter-spacing: 0.8px;
+}
+
+/* ==========================================================================
+   VIDEO STAGE MODE (?stage=video&view=cld_us|cld_cn|cld_mirror_us|cld_mirror_cn|cld_mirror_merge|curve_base|curve_breakout|demo)
+   Strictly scoped: zero effect when ?stage=video is absent.
+   ========================================================================== */
+#videoDemoTopbar,
+#videoDemoTelemetry,
+.hero-slider-ticks { display: none; }
+
+html.stage-video,
+body.stage-video {
+  background: #051C2C;
+  color: #FFFFFF;
+}
+html.stage-video .viewport-wrap {
+  background: #051C2C;
+  width: 100vw;
+  height: 100vh;
+}
+.stage.stage-video {
+  width: 100vw;
+  height: 100vh;
+  background: #051C2C;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  grid-template-rows: 1fr;
+}
+.stage.stage-video::after { display: none; }
+.stage.stage-video .topbar,
+.stage.stage-video .expbar,
+.stage.stage-video .diagram-toolbar,
+.stage.stage-video .fish-watermark,
+.stage.stage-video .lower-third-bar,
+.stage.stage-video .footerbar,
+.stage.stage-video .rec-safe-hint,
+.stage.stage-video #overlayBrief,
+.stage.stage-video #overlayScope {
+  display: none !important;
+}
+
+/* CLD full-stage views */
+.stage.stage-video.sv-cld .workspace {
+  grid-template-columns: 1fr;
+  height: 100%;
+}
+.stage.stage-video.sv-cld .right-pane { display: none; }
+.stage.stage-video.sv-cld .diagram-pane {
+  border-right: none;
+  background: #051C2C;
+  width: 100%;
+  height: 100%;
+}
+.stage.stage-video.sv-cld .svg-wrap { width: 100%; height: 100%; }
+.stage.stage-video.sv-cld svg#sfdSvg { width: 100%; height: 100%; display: block; }
+
+/* Curve full-stage views */
+.stage.stage-video.sv-curve .workspace {
+  grid-template-columns: 1fr;
+  height: 100%;
+}
+.stage.stage-video.sv-curve .diagram-pane,
+.stage.stage-video.sv-curve .lower-section,
+.stage.stage-video.sv-curve .chart-header { display: none !important; }
+.stage.stage-video.sv-curve .right-pane {
+  grid-template-rows: 1fr;
+  background: #051C2C;
+  height: 100%;
+}
+.stage.stage-video.sv-curve .chart-section {
+  padding: 0;
+  border: none;
+  background: #051C2C;
+  height: 100%;
+}
+.stage.stage-video.sv-curve .canvas-box { width: 100%; height: 100%; }
+
+/* Interactive Demo view (S14 slider + live curve) */
+.stage.stage-video.sv-demo {
+  background: #051C2C;
+  padding: 28px 48px 92px 48px;
+  grid-template-rows: 84px 1fr;
+  gap: 22px;
+}
+.stage.stage-video.sv-demo #videoDemoTopbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 28px;
+  background: #0B253A;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+}
+.vd-top-left { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.vd-exp-badge {
+  background: rgba(34, 197, 94, 0.18);
+  border: 2px solid #22C55E;
+  color: #86EFAC;
+  font-size: 22px;
+  font-weight: 800;
+  padding: 6px 18px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.vd-title {
+  font-size: 32px;
+  font-weight: 900;
+  color: #FFFFFF;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+.vd-top-kpis { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+.vd-kpi {
+  background: #051C2C;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  padding: 8px 18px;
+  font-size: 26px;
+  font-weight: 800;
+  font-family: "Segoe UI", "DIN Alternate", var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+.stage.stage-video.sv-demo .workspace {
+  grid-template-columns: 1fr;
+  min-height: 0;
+  height: 100%;
+}
+.stage.stage-video.sv-demo .diagram-pane { display: none; }
+.stage.stage-video.sv-demo .right-pane {
+  display: grid;
+  grid-template-columns: 650px 1fr;
+  grid-template-rows: 1fr;
+  gap: 28px;
+  background: transparent;
+  min-height: 0;
+  height: 100%;
+}
+.stage.stage-video.sv-demo .lower-section {
+  order: 1;
+  background: #0B253A;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  padding: 24px 26px;
+  overflow: hidden;
+  min-height: 0;
+}
+.stage.stage-video.sv-demo .lower-tabs,
+.stage.stage-video.sv-demo #tabInspect { display: none !important; }
+.stage.stage-video.sv-demo #tabControls {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0;
+  overflow: visible;
+  height: 100%;
+}
+.stage.stage-video.sv-demo .switch-grid {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 0;
+}
+.stage.stage-video.sv-demo .sw-item {
+  background: #072136;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: default;
+}
+.stage.stage-video.sv-demo .sw-item > div:first-child span:first-child {
+  font-size: 20px;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+.stage.stage-video.sv-demo .sw-item > div:nth-child(2) { display: none; }
+.stage.stage-video.sv-demo .sw-pill {
+  font-size: 17px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.stage.stage-video.sv-demo .sw-on {
+  background: rgba(34, 197, 94, 0.22);
+  color: #86EFAC;
+  border: 1.5px solid #22C55E;
+}
+.stage.stage-video.sv-demo .sw-off {
+  background: rgba(148, 163, 184, 0.16);
+  color: #9FB3C8;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+}
+
+.stage.stage-video.sv-demo .slider-list { gap: 0; }
+.stage.stage-video.sv-demo .sl-row { display: none; }
+.stage.stage-video.sv-demo .sl-row.hero-slider-row {
+  display: flex;
+  flex-direction: column;
+  background: #0E2F4A;
+  border: 3px solid #F59E0B;
+  border-radius: 14px;
+  padding: 22px 24px 20px 24px;
+  gap: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+}
+.stage.stage-video.sv-demo .sl-row.hero-slider-row .sl-top {
+  align-items: baseline;
+  gap: 12px;
+}
+.stage.stage-video.sv-demo .sl-row.hero-slider-row .sl-top > span:first-child {
+  font-size: 28px;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+.stage.stage-video.sv-demo .sl-row.hero-slider-row .sl-val {
+  font-size: 50px;
+  font-weight: 900;
+  color: #F59E0B;
+  font-family: "Segoe UI", "DIN Alternate", var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.stage.stage-video.sv-demo .sl-row.hero-slider-row > div[style*="font-size:10px"] {
+  display: none;
+}
+
+/* Native range slider styling (WebKit/Blink + Firefox) */
+.stage.stage-video.sv-demo #sli_tau_deep_yr {
+  --slider-track-size: 16px;
+  --slider-thumb-size: 42px;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: #243F5A;
+  --slider-fill-color: #F59E0B;
+  --slider-thumb-color: #FFFFFF;
+  --slider-progress: 66.67%;
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: 100%;
+  block-size: 54px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.stage.stage-video.sv-demo #sli_tau_deep_yr:focus-visible {
+  outline: 3px solid #F59E0B;
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+.stage.stage-video.sv-demo #sli_tau_deep_yr::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    to right,
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+.stage.stage-video.sv-demo #sli_tau_deep_yr::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  border: 5px solid var(--slider-fill-color);
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.72);
+}
+.stage.stage-video.sv-demo #sli_tau_deep_yr::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+.stage.stage-video.sv-demo #sli_tau_deep_yr::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+.stage.stage-video.sv-demo #sli_tau_deep_yr::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  border: 5px solid var(--slider-fill-color);
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.72);
+}
+.stage.stage-video.sv-demo .hero-slider-ticks {
+  display: block;
+  position: relative;
+  height: 30px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #9FB3C8;
+}
+.stage.stage-video.sv-demo .hero-slider-ticks span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.stage.stage-video.sv-demo .hero-slider-ticks .tick-2 { left: 0; }
+.stage.stage-video.sv-demo .hero-slider-ticks .tick-3 { left: calc(21px + (100% - 42px) * 0.1667); transform: translateX(-30%); color: #22C55E; }
+.stage.stage-video.sv-demo .hero-slider-ticks .tick-6 { left: calc(21px + (100% - 42px) * 0.6667); transform: translateX(-50%); color: #F59E0B; }
+.stage.stage-video.sv-demo .hero-slider-ticks .tick-8 { right: 0; }
+
+.stage.stage-video.sv-demo #videoDemoTelemetry {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.vd-tel-card {
+  background: #072136;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+.vd-tel-k { font-size: 19px; font-weight: 700; color: #9FB3C8; margin-bottom: 6px; }
+.vd-tel-v {
+  font-size: 32px;
+  font-weight: 900;
+  color: #FFFFFF;
+  font-family: "Segoe UI", "DIN Alternate", var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.vd-tel-hint {
+  font-size: 20px;
+  font-weight: 700;
+  color: #9FB3C8;
+  text-align: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(5, 28, 44, 0.72);
+  border: 1px dashed rgba(245, 158, 11, 0.45);
+}
+
+.stage.stage-video.sv-demo .chart-section {
+  order: 2;
+  background: #0B253A;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  padding: 18px 20px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.18);
+  min-height: 0;
+}
+.stage.stage-video.sv-demo .chart-header { display: none !important; }
+.stage.stage-video.sv-demo .canvas-box { width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div class="viewport-wrap">
+  <div id="stage" class="stage story-mode">
+
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge"><svg width="18" height="11" viewBox="0 0 36 20" fill="none"><path d="M2 10 C8 2, 20 2, 27 10 C20 18, 8 18, 2 10 Z M27 10 L34 4 L34 16 Z" stroke="#E29B3B" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="10" r="2" fill="#4AA8B5"/></svg>人AI鱼 · SFD v2.1</span>
+        <span class="brand-title">2025–2032 中美 AI 三轴博弈：先撞电力墙，还是先撞资本墙？</span>
+        <span class="brand-sub">60,000 次 CRN 严格配对实证 · 100% 离线可复现</span>
+      </div>
+      <div class="topbar-controls">
+        <div class="seg-switch" title="切换大白话故事版与硬核建模版">
+          <button id="btnModeStory" class="seg-btn active">大白话故事版</button>
+          <button id="btnModeAudit" class="seg-btn">硬核建模版</button>
+        </div>
+        <button id="btnScope" class="btn btn-audit-only">口径与查账</button>
+        <button id="btnBrief" class="btn btn-audit-only">Act 0 导览</button>
+        <button id="btnRecMode" class="btn" title="快捷键 M">录屏模式 (M)</button>
+      </div>
+    </header>
+
+    <!-- 6 CRN EXPERIMENTS BAR -->
+    <div class="expbar">
+      <div class="exp-group" id="expGroup">
+        <span class="exp-label">6 组 CRN 实验：</span>
+        <button class="exp-pill" data-exp="A">A 纯物理基线</button>
+        <button class="exp-pill" data-exp="B">B 仅开降本内卷</button>
+        <button class="exp-pill" data-exp="C">C 仅开双速实体</button>
+        <button class="exp-pill active-warn" data-exp="D">D 全现实·宽松</button>
+        <button class="exp-pill" data-exp="E">E 全现实·抽贷</button>
+        <button class="exp-pill" data-exp="F">F 深实体双波</button>
+      </div>
+      <div class="mc-badge" id="mcBadge">
+        <span>10,000次配对：</span>
+        <strong id="mcCapPct" style="color:var(--accent-warn)">资本先撞 99.96%</strong>
+        <span>|</span>
+        <strong id="mcGridPct" style="color:var(--accent-us)">电网先撞 0.02%</strong>
+        <span>|</span>
+        <strong id="mcPhiP50" style="color:var(--accent-cash)">2032 Φ=0.231</strong>
+      </div>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT: VENSIM INTERACTIVE SFD DIAGRAM -->
+      <section class="diagram-pane">
+        <div class="diagram-toolbar">
+          <div class="duel-pills">
+            <button class="duel-btn active" data-duel="ALL">全景 8 回路</button>
+            <button class="duel-btn" data-duel="D1">对决1：美电 vs 钱袋</button>
+            <button class="duel-btn" data-duel="D2">对决2：中芯 vs 电费幻觉</button>
+            <button class="duel-btn" data-duel="D3">对决3：2027 剪刀差与双峰</button>
+          </div>
+          <div class="diagram-actions">
+            <button id="btnResetLayout" class="duel-btn">重置布局</button>
+          </div>
+        </div>
+        <div class="fish-watermark">
+          <svg width="26" height="15" viewBox="0 0 36 20" fill="none"><path d="M2 10 C8 2, 20 2, 27 10 C20 18, 8 18, 2 10 Z M27 10 L34 4 L34 16 Z" stroke="#ECE8DF" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="10" r="2" fill="#4AA8B5"/></svg>
+          <span>人AI鱼 · 暗室仪盘</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="sfdSvg" viewBox="0 0 1080 560" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <marker id="arr-pos" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4AA8B5"></path>
+              </marker>
+              <marker id="arr-neg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#C94A38"></path>
+              </marker>
+              <marker id="arr-obs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7D858E"></path>
+              </marker>
+            </defs>
+            <!-- Decoupled Dynamic Layers -->
+            <g id="layerZones"></g>
+            <g id="layerFlows"></g>
+            <g id="layerEdges"></g>
+            <g id="layerLoops"></g>
+            <g id="layerNodes"></g>
+          </svg>
+        </div>
+        <div class="lower-third-bar" id="lowerThirdBar">
+          <div class="lt-slot">
+            <svg width="18" height="11" viewBox="0 0 36 20" fill="none"><path d="M2 10 C8 2, 20 2, 27 10 C20 18, 8 18, 2 10 Z M27 10 L34 4 L34 16 Z" stroke="#4AA8B5" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="10" r="2" fill="#E29B3B"/></svg>
+            <span class="lt-v" id="ltExpName">D. 全现实 · 信用宽松</span>
+          </div>
+          <div class="lt-slot"><span class="lt-k">变动条件</span><span class="lt-v" id="ltCondition" style="color:var(--accent-us)">通缩 + 内循环 + 双速 (1/1/1/0)</span></div>
+          <div class="lt-slot"><span class="lt-k">1万次结论</span><span class="lt-v" id="ltVerdict" style="color:var(--accent-warn)">99.96% 先撞资本墙 (Φ=0.231)</span></div>
+        </div>
+      </section>
+
+      <!-- RIGHT: CHARTS + INSPECTOR / SLIDERS -->
+      <aside class="right-pane">
+        <!-- TOP RIGHT: LIVE CANVAS CHARTS -->
+        <div class="chart-section">
+          <div class="chart-header">
+            <div class="chart-tabs">
+              <button class="ctab active" data-chart="phi">Φ 与剪刀差</button>
+              <button class="ctab" data-chart="power">中美电力与算力</button>
+              <button class="ctab" data-chart="funnel">双速漏斗与通缩</button>
+            </div>
+            <div class="kpi-strip">
+              <span class="kpi-chip" id="kpiPhi">Φ: 0.23</span>
+              <span class="kpi-chip" id="kpiRatio">美/中: 21x</span>
+            </div>
+          </div>
+          <div class="canvas-box">
+            <canvas id="mainChart"></canvas>
+          </div>
+        </div>
+
+        <!-- BOTTOM RIGHT: INSPECTOR / CONTROLS -->
+        <div class="lower-section">
+          <div class="lower-tabs">
+            <div class="ltab-group">
+              <button class="ltab active" data-ltab="inspect">大白话拆解 & 方程</button>
+              <button class="ltab" data-ltab="controls">机制开关 & 旋钮</button>
+            </div>
+            <button id="btnResetParams" class="btn btn-ghost" style="padding:2px 7px;font-size:11px;">恢复当前实验默认</button>
+          </div>
+
+          <div class="lower-body" id="tabInspect">
+            <div class="inspect-head">
+              <span class="inspect-title" id="inspTitle">自造血比率 Φ（点击左侧任意节点或回路）</span>
+              <span class="inspect-tag" id="inspTag">核心总账</span>
+            </div>
+            <div class="part-grid">
+              <div class="part-card">
+                <div class="part-k">① 大白话是什么</div>
+                <div class="part-v" id="inspWhat"></div>
+              </div>
+              <div class="part-card">
+                <div class="part-k">② 为什么会变</div>
+                <div class="part-v" id="inspWhy"></div>
+              </div>
+              <div class="part-card">
+                <div class="part-k">③ 怎么算账（实时读数）</div>
+                <div class="part-v" id="inspCalc"></div>
+                <div class="mdl-code mdl-only" id="inspMdl"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lower-body" id="tabControls" style="display:none;">
+            <div class="switch-grid" id="switchGrid">
+              <div class="sw-item" data-sw="sw_deflation" style="flex-direction:column;align-items:stretch;gap:3px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span>B6 降本内卷通缩</span>
+                  <span class="sw-pill sw-on" id="pill_sw_deflation">ON</span>
+                </div>
+                <div style="font-size:10px;color:var(--text-muted);line-height:1.3;">来源：Ramp/Silicon Data 2026半年Token跌48%–54%</div>
+              </div>
+              <div class="sw-item" data-sw="sw_circ_strip" style="flex-direction:column;align-items:stretch;gap:3px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span>剥离关联内循环 α</span>
+                  <span class="sw-pill sw-on" id="pill_sw_circ_strip">ON</span>
+                </div>
+                <div style="font-size:10px;color:var(--text-muted);line-height:1.3;">来源：MSFT 2026-09 10-Q OpenAI关联$10B(15.6%)</div>
+              </div>
+              <div class="sw-item" data-sw="sw_dual_speed_cap" style="flex-direction:column;align-items:stretch;gap:3px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span>B5 双速实体漏斗</span>
+                  <span class="sw-pill sw-on" id="pill_sw_dual_speed_cap">ON</span>
+                </div>
+                <div style="font-size:10px;color:var(--text-muted);line-height:1.3;">来源：McKinsey/Menlo 轻软件1.65y vs 实体5–7y</div>
+              </div>
+              <div class="sw-item" data-sw="credit_tightening" style="flex-direction:column;align-items:stretch;gap:3px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span>2027 银行抽贷收紧</span>
+                  <span class="sw-pill sw-off" id="pill_credit_tightening">OFF</span>
+                </div>
+                <div style="font-size:10px;color:var(--text-muted);line-height:1.3;">来源：五大云9M26 FCF -$17.5B / AMZN -$42.36B</div>
+              </div>
+            </div>
+            <div class="slider-list" id="sliderList"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- PLAYBACK FOOTER -->
+    <footer class="footerbar">
+      <div class="play-controls">
+        <button id="btnPlay" class="btn active" title="快捷键 Space">▶ 播放 (Space)</button>
+        <span class="year-readout" id="yearReadout">2032.0</span>
+        <input type="range" id="timeScrubber" min="0" max="112" value="112" step="1" style="flex:1;">
+      </div>
+      <div class="wall-status" id="wallStatus">
+        <span><i class="status-dot" style="background:var(--accent-warn)"></i> <span id="stCapWall">资本墙: —</span></span>
+        <span><i class="status-dot" style="background:var(--accent-us)"></i> <span id="stGridWall">电网墙: —</span></span>
+        <span><i class="status-dot" style="background:var(--accent-cash)"></i> <span id="stWave">2000双波: —</span></span>
+      </div>
+    </footer>
+    <div class="rec-safe-hint">10vh 字幕安全区（录屏模式 · 按 M 退出）</div>
+
+    <!-- ACT 0 STORY BRIEFING OVERLAY -->
+    <div class="overlay" id="overlayBrief">
+      <div class="modal-card">
+        <div class="modal-kicker">Act 0 · 10 秒全景剧透（60,000 次 CRN 严格配对仿真）</div>
+        <div class="modal-h1">2025–2032 中美 AI 三轴博弈：大家都在盯电表，其实先亮红灯的是账本</div>
+        <div class="modal-lead">
+          这不是拍脑袋拍出来的观点，而是一个 <strong>9 存量、8 条合法闭环、100% 离线开源可查账</strong> 的系统动力学（SD）玻璃盒。我们在完全相同的 10,000 个随机平行宇宙里只拨动 4 个机制开关，直接抓出了头号真凶：
+        </div>
+        <div class="trio-grid">
+          <div class="trio-box">
+            <div class="trio-title">A. 纯物理基线（关掉内卷与双速）</div>
+            <div class="trio-num" style="color:var(--accent-us)">95.26%</div>
+            <div class="trio-desc">先撞<strong>美国电网墙</strong>，且 8.27% 能靠自己跨过经济奇点。证明结论绝非硬编码写死。</div>
+          </div>
+          <div class="trio-box">
+            <div class="trio-title">D. 完整现实（打开内卷与双速）</div>
+            <div class="trio-num" style="color:var(--accent-warn)">99.96%</div>
+            <div class="trio-desc">先撞<strong>资本刹车墙</strong>（2032 Φ 中位 0.231）。单开双速实体就会把撞资本墙推到 97.11%。</div>
+          </div>
+          <div class="trio-box">
+            <div class="trio-title">F. 反事实：深实体 3 年落地</div>
+            <div class="trio-num" style="color:var(--accent-cash)">87.12%</div>
+            <div class="trio-desc">走出 <strong>2000 年光纤泡沫式大双波</strong>——2027 先挤泡沫，2030 后靠实体起飞拉回 Φ=0.604。</div>
+          </div>
+        </div>
+        <div class="rule-strip">
+          <strong>一句立规矩：</strong>本沙盘只算【民用/商用电力 × 算力 × 真实折旧与商业回本】，不谈军事、不站立场、不预测短期股价；算力租赁已归入 IDC 商业盘，大厂视频/推荐自用已归入中国 60% 自用桶，OpenRouter 等海外分流按物理消耗计入海外电账。所有公式均可点开任意节点逐行查账。
+        </div>
+        <div class="modal-actions">
+          <button class="btn" id="btnEnterAudit">进入硬核建模版（全方程 + 旋钮）</button>
+          <button class="btn-primary" id="btnEnterStory">进入大白话故事版（推荐）</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCOPE & ANTI-TROLL AUDIT MODAL -->
+    <div class="overlay hidden" id="overlayScope">
+      <div class="modal-card">
+        <div class="modal-kicker">口径边界 & GPT 红队审计闭环（VIDEO-SD-011 全清零）</div>
+        <div class="modal-h1">防杠精 6 条硬口径 + SFD v2.1 审计声明</div>
+        <div class="scope-list">
+          <div class="scope-item">
+            <strong>1. 统一终端支出法（绝不双重扒皮）</strong>
+            采用终端可归因营收基准 <code>$18B/GW·年 × η_infra(0.45) = $8.1B</code>，刚好卡在 <code>$8.5B/GW</code> 成本刀锋上，彻底杜绝上游租金再乘毛利率的重复扣费。
+          </div>
+          <div class="scope-item">
+            <strong>2. 算力租赁 / 视频自用 / 海外分流边界</strong>
+            电信与云厂算力租赁已含于 IDC AI IaaS（486.7亿）；字节/大厂视频与推荐自用已含于中国 60% 自用桶（不计外部营收分子）；OpenRouter/海外租卡分流的电耗与折旧按物理发生地计入海外总账。
+          </div>
+          <div class="scope-item">
+            <strong>3. 中美利用率与电费 100% 对称口径</strong>
+            美方对称乘以忙时利用率 <code>0.65</code>（中方 <code>0.368→0.68</code>），电费统一 <code>设施GW × 0.00876 × $/MWh × 0.65</code>，绝不搞双标。
+          </div>
+          <div class="scope-item">
+            <strong>4. 权责 Φ vs 现金流 FCF 错配</strong>
+            本模型 <code>Φ</code> 为年度权责自造血比；真实云巨头还背负多年 take-or-pay 刚性采购与现金流倒挂（如 AMZN TTM FCF -$42.36B），由 <code>ct=1</code> 抽贷开关模拟。
+          </div>
+          <div class="scope-item">
+            <strong>5. 暗光纤（20年）vs GPU（3.5–5.5年）</strong>
+            2000 年暗光纤折旧 20 年可以慢慢熬，GPU 经济寿命仅 4.5 年（土建固定 $2.9B/GW，GPU 折旧 $5.0B/GW 随寿命缩放），因此 2027 挤泡沫比光纤更陡。
+          </div>
+          <div class="scope-item">
+            <strong>6. 电费观测仪 Ψ 的边界</strong>
+            <code>Ψ = 2.03</code> 仅衡量同口径单位有效算力的电费比，不含 MFU、芯片制程墙与资本折旧，故降格为独立观测仪而非闭环。
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-primary" id="btnCloseScope">明白，返回沙盘</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   1. SFD v2.1 EXACT EXPLICIT EULER SOLVER (1-to-1 mirror of 03_us_china_3axis_sim_mc_v2_1.py)
+   ========================================================================== */
+const BASE_PARAMS = {
+  us_power_init_gw: 18.0,
+  us_btm_init_gw: 2.0,
+  us_grid_net_cap_gw: 33.0,
+  us_grid_delay_yr: 3.0,
+  us_btm_max_add_gw_yr: 4.0,
+  us_pue_init: 1.25,
+  us_elec_price_mwh: 115.0,
+  us_btm_elec_prem_mwh: 38.0,
+  us_rubin_1gw_mult: 2.0,
+  us_mfu: 0.24,
+  us_util_rate: 0.65,
+
+  cn_power_init_gw: 8.5,
+  cn_grid_delay_yr: 1.1,
+  cn_pue: 1.19,
+  cn_elec_price_rmb: 0.39,
+  fx_rmb_per_usd: 7.2,
+  cn_wafer_yield_2026: 0.30,
+  cn_wafer_yield_2031: 0.62,
+  cn_hbm_yield_2026: 0.30,
+  cn_hbm_yield_2031: 0.58,
+  cn_hbm_2027_cap_m: 0.80,
+  cn_hbm_2032_mult: 1.75,
+  cn_mfu: 0.28,
+  cn_fp8_eff_gap_2027: 4.2,
+  cn_util_rate_2025: 0.368,
+  cn_rho_2025: 0.25,
+  cn_rho_inf: 0.48,
+  cn_unit_rev_discount: 0.60,
+
+  algo_annual_gain: 1.45,
+  cn_algo_edge_cap: 1.45,
+  jevons_rebound: 0.206,
+
+  paid_fast_init_gw: 3.0,
+  paid_deep_init_gw: 0.3,
+  tau_fast_yr: 1.65,
+  tau_deep_yr: 6.0,
+  ceiling_fast_2026_b: 200.0,
+  ceiling_fast_2032_b: 450.0,
+  ceiling_deep_2026_b: 12.0,
+  ceiling_deep_2032_b: 70.0,
+
+  base_enduser_rev_per_gw_b: 18.0,
+  price_floor_enduser_gw_b: 2.0,
+  net_gw_deflation_rate: 0.11,
+  idle_price_elast: 0.45,
+  alpha_circ_2026: 0.15,
+
+  eta_infra: 0.45,
+  gpu_econ_life_yr: 4.5,
+  gpu_dep_base_per_gw_b: 5.0,
+  infra_fixed_opex_per_gw_b: 2.9,
+  power_load_factor: 0.65,
+
+  singularity_phi_thresh: 1.00,
+  bubble_phi_trigger: 0.62,
+  us_capex_sensitivity: 1.85,
+  cn_policy_cushion: 0.45,
+  credit_tightening: 0.0,
+
+  sw_deflation: 1.0,
+  sw_circ_strip: 1.0,
+  sw_dual_speed_cap: 1.0,
+};
+
+const CRN_EXPERIMENTS = {
+  A: {
+    name: "A. 纯物理基线（CRN）",
+    overrides: { sw_deflation: 0, sw_circ_strip: 0, sw_dual_speed_cap: 0, credit_tightening: 0 },
+    mc: { cap: "4.68%", grid: "95.26%", phi: "0.751", tone: "active" }
+  },
+  B: {
+    name: "B. 仅开降本内卷（CRN）",
+    overrides: { sw_deflation: 1, sw_circ_strip: 0, sw_dual_speed_cap: 0, credit_tightening: 0 },
+    mc: { cap: "31.62%", grid: "67.07%", phi: "0.372", tone: "active" }
+  },
+  C: {
+    name: "C. 仅开双速实体（CRN）",
+    overrides: { sw_deflation: 0, sw_circ_strip: 0, sw_dual_speed_cap: 1, credit_tightening: 0 },
+    mc: { cap: "97.11%", grid: "2.35%", phi: "0.329", tone: "active-warn" }
+  },
+  D: {
+    name: "D. 全现实 · 信用宽松（CRN）",
+    overrides: { sw_deflation: 1, sw_circ_strip: 1, sw_dual_speed_cap: 1, credit_tightening: 0 },
+    mc: { cap: "99.96%", grid: "0.02%", phi: "0.231", tone: "active-warn" }
+  },
+  E: {
+    name: "E. 全现实 · 信用抽贷（CRN）",
+    overrides: { sw_deflation: 1, sw_circ_strip: 1, sw_dual_speed_cap: 1, credit_tightening: 1 },
+    mc: { cap: "100.00%", grid: "0.00%", phi: "0.255", tone: "active-warn" }
+  },
+  F: {
+    name: "F. 反事实：深实体 3 年大爆发",
+    overrides: {
+      sw_deflation: 1, sw_circ_strip: 1, sw_dual_speed_cap: 1, credit_tightening: 0,
+      tau_deep_yr: 2.8, ceiling_fast_2032_b: 850.0, ceiling_deep_2032_b: 550.0,
+      base_enduser_rev_per_gw_b: 22.0, price_floor_enduser_gw_b: 4.5,
+      net_gw_deflation_rate: 0.04, eta_infra: 0.52
+    },
+    mc: { cap: "86.42%", grid: "13.21%", phi: "0.604 (双波87.1%)", tone: "active-good" }
+  }
+};
+
+function simulateSFD(params, dt = 0.0625, t0 = 2025.0, t1 = 2032.0) {
+  const p = Object.assign({}, BASE_PARAMS, params);
+  const nSteps = Math.round((t1 - t0) / dt) + 1;
+
+  let us_grid_gw = p.us_power_init_gw - p.us_btm_init_gw;
+  let us_grid_added_cum = 0.0;
+  let us_btm_gw = p.us_btm_init_gw;
+  let cn_power_gw = p.cn_power_init_gw;
+  let cn_chips_m = 1.20;
+  let paid_fast_gw = p.paid_fast_init_gw;
+  let paid_deep_gw = p.paid_deep_init_gw;
+  let us_capex_th = 1.0;
+  let cn_capex_th = 1.0;
+
+  const us_btm_max_add = Math.min(5.0, p.us_btm_max_add_gw_yr);
+  const rubin_cagr = Math.log(Math.max(1.2, p.us_rubin_1gw_mult)) / 2.0;
+
+  let t_cap_wall = null;
+  let t_grid_wall = null;
+  let sing_yr = null;
+  let sing_pts = 0;
+  let min_phi_27_29 = 99.0;
+
+  const hist = [];
+  const hbm_ramp_2027 = 1.0 / (1.0 + Math.exp(-1.1 * (2027.0 - 2028.5)));
+  const hy_2027_prog = 1.0 / (1.0 + Math.exp(-1.25 * (2027.0 - 2028.8)));
+  const cn_hy_2027 = p.cn_hbm_yield_2026 + (p.cn_hbm_yield_2031 - p.cn_hbm_yield_2026) * hy_2027_prog;
+  const fast_prog_26 = 1.0 / (1.0 + Math.exp(-1.15 * (2026.0 - 2027.2)));
+  const deep_prog_26 = 1.0 / (1.0 + Math.exp(-0.95 * (2026.0 - 2029.8)));
+
+  for (let i = 0; i < nSteps; i++) {
+    const t = t0 + i * dt;
+    const dt_from_t0 = t - t0;
+    const dt_post_26 = Math.max(0.0, t - 2026.0);
+
+    const us_total_gw = us_grid_gw + us_btm_gw;
+    const us_pue_t = Math.max(1.14, p.us_pue_init - 0.015 * dt_from_t0);
+    const us_eff_it_gw = us_total_gw / us_pue_t;
+
+    const fp8_shift = 1.0 / (1.0 + Math.exp(-3.5 * (t - 2027.2)));
+    const us_flops_w = Math.exp(rubin_cagr * dt_from_t0) * (1.0 + 0.35 * fp8_shift);
+
+    const algo_shared = Math.pow(p.algo_annual_gain, dt_from_t0);
+    const us_eff_compute = us_eff_it_gw * us_flops_w * p.us_mfu * p.us_util_rate * algo_shared;
+
+    const yield_prog = 1.0 / (1.0 + Math.exp(-1.25 * (t - 2028.8)));
+    const cn_wy_t = p.cn_wafer_yield_2026 + (p.cn_wafer_yield_2031 - p.cn_wafer_yield_2026) * yield_prog;
+    const cn_hy_t = p.cn_hbm_yield_2026 + (p.cn_hbm_yield_2031 - p.cn_hbm_yield_2026) * yield_prog;
+
+    const hbm_ramp_t = 1.0 / (1.0 + Math.exp(-1.1 * (t - 2028.5)));
+    const hbm_scale_t = 1.0 + (p.cn_hbm_2032_mult - 1.0) * Math.max(0.0, (hbm_ramp_t - hbm_ramp_2027) / (1.0 - hbm_ramp_2027));
+    const cn_hbm_supply_m = (t < 2027.0)
+      ? p.cn_hbm_2027_cap_m * (0.72 + 0.28 * (dt_from_t0 / 2.0))
+      : p.cn_hbm_2027_cap_m * hbm_scale_t * (cn_hy_t / Math.max(0.15, cn_hy_2027));
+
+    const cn_wafer_supply_m = 0.95 * (1.0 + 0.22 * dt_from_t0) * (cn_wy_t / Math.max(0.15, p.cn_wafer_yield_2026));
+    const cn_chip_inflow = Math.min(cn_wafer_supply_m, cn_hbm_supply_m) * Math.min(1.15, cn_capex_th);
+    const cn_chip_retire = cn_chips_m / (p.gpu_econ_life_yr + 0.5);
+
+    const cn_eff_it_gw = Math.min(cn_power_gw / p.cn_pue, cn_chips_m * 1.35);
+    let cn_gap_t = 2.22 + (p.cn_fp8_eff_gap_2027 - 2.22) * fp8_shift;
+    if (t > 2029.0) {
+      cn_gap_t = Math.max(1.8, cn_gap_t * (1.0 - 0.08 * (t - 2029.0) * (cn_hy_t / 0.60)));
+    }
+    const cn_flops_w = us_flops_w / cn_gap_t;
+
+    const cn_util_t = Math.min(0.68, p.cn_util_rate_2025 + 0.045 * dt_from_t0);
+    const cn_algo_mult = 1.0 + (p.cn_algo_edge_cap - 1.0) * Math.exp(-0.35 * dt_post_26);
+    const cn_eff_compute = cn_eff_it_gw * cn_flops_w * p.cn_mfu * cn_util_t * algo_shared * cn_algo_mult;
+    const ratio_us_cn = us_eff_compute / Math.max(1e-6, cn_eff_compute);
+
+    const cn_elec_usd_mwh = (p.cn_elec_price_rmb / p.fx_rmb_per_usd) * 1000.0;
+    const btm_share = us_btm_gw / Math.max(1.0, us_total_gw);
+    const us_elec_t = p.us_elec_price_mwh + p.us_btm_elec_prem_mwh * btm_share;
+    const psi = (cn_elec_usd_mwh / us_elec_t) * (p.cn_pue / us_pue_t) * (us_flops_w / cn_flops_w);
+
+    const cn_rho_t = p.cn_rho_2025 + (p.cn_rho_inf - p.cn_rho_2025) / (1.0 + Math.exp(-0.8 * (t - 2029.0)));
+    const global_eff_supply_gw = us_eff_it_gw + cn_eff_it_gw * cn_rho_t * p.cn_unit_rev_discount;
+
+    const total_paid_gw = paid_fast_gw + paid_deep_gw;
+    const idle_frac = Math.min(0.90, Math.max(0.0, 1.0 - total_paid_gw / Math.max(1.0, global_eff_supply_gw)));
+
+    const floor_idx = p.price_floor_enduser_gw_b / Math.max(1.0, p.base_enduser_rev_per_gw_b);
+    const excess_idle = Math.max(0.0, idle_frac - 0.15);
+    const raw_price_idx = Math.exp(-p.net_gw_deflation_rate * dt_post_26) * Math.exp(-p.idle_price_elast * excess_idle);
+    const price_idx = (p.sw_deflation > 0.5) ? Math.max(floor_idx, raw_price_idx) : 1.0;
+    const unit_rev_per_gw = p.base_enduser_rev_per_gw_b * price_idx;
+
+    const fast_prog = 1.0 / (1.0 + Math.exp(-1.15 * (t - 2027.2)));
+    const ceil_fast_b_t = (t < 2026.0)
+      ? 65.0 + (p.ceiling_fast_2026_b - 65.0) * dt_from_t0
+      : p.ceiling_fast_2026_b + (p.ceiling_fast_2032_b - p.ceiling_fast_2026_b) * ((fast_prog - fast_prog_26) / (1.0 - fast_prog_26));
+
+    const deep_prog = 1.0 / (1.0 + Math.exp(-0.95 * (t - 2029.8)));
+    const ceil_deep_b_t = (t < 2026.0)
+      ? 5.0 + (p.ceiling_deep_2026_b - 5.0) * dt_from_t0
+      : p.ceiling_deep_2026_b + (p.ceiling_deep_2032_b - p.ceiling_deep_2026_b) * ((deep_prog - deep_prog_26) / (1.0 - deep_prog_26));
+
+    const fast_demand_gw = ceil_fast_b_t / Math.max(p.price_floor_enduser_gw_b, unit_rev_per_gw);
+    const deep_demand_gw = ceil_deep_b_t / Math.max(p.price_floor_enduser_gw_b, unit_rev_per_gw);
+
+    const target_fast_gw = (p.sw_dual_speed_cap > 0.5)
+      ? Math.min(fast_demand_gw, 0.88 * global_eff_supply_gw)
+      : 0.80 * global_eff_supply_gw;
+    const rem_supply_for_deep = Math.max(0.0, global_eff_supply_gw - paid_fast_gw);
+    const target_deep_gw = (p.sw_dual_speed_cap > 0.5)
+      ? Math.min(deep_demand_gw, rem_supply_for_deep)
+      : 0.12 * global_eff_supply_gw;
+
+    const tau_ramp = 1.0 / (1.0 + Math.exp(-12.0 * (t - 2026.25)));
+    const post_tau_fast = (p.sw_dual_speed_cap > 0.5) ? p.tau_fast_yr : 0.75;
+    const eff_tau_fast = 0.40 + (post_tau_fast - 0.40) * tau_ramp;
+    const eff_tau_deep = (p.sw_dual_speed_cap > 0.5) ? p.tau_deep_yr : 1.50;
+
+    const d_paid_fast = (target_fast_gw - paid_fast_gw) / eff_tau_fast;
+    const d_paid_deep = (target_deep_gw - paid_deep_gw) / eff_tau_deep;
+
+    const alpha_t = (p.sw_circ_strip > 0.5)
+      ? 0.10 + (p.alpha_circ_2026 - 0.10) * Math.min(1.0, dt_from_t0)
+      : 0.0;
+    const r_ext_b = total_paid_gw * unit_rev_per_gw * (1.0 - alpha_t);
+
+    const global_billable_it_gw = us_eff_it_gw + cn_eff_it_gw;
+    const annual_non_power_b = global_billable_it_gw * (p.gpu_dep_base_per_gw_b * (4.5 / p.gpu_econ_life_yr) + p.infra_fixed_opex_per_gw_b);
+    const us_power_bill_b = us_total_gw * 0.00876 * us_elec_t * p.power_load_factor;
+    const cn_power_bill_b = (cn_eff_it_gw * p.cn_pue) * 0.00876 * cn_elec_usd_mwh * p.power_load_factor;
+    const total_bill_b = Math.max(1.0, annual_non_power_b + us_power_bill_b + cn_power_bill_b);
+
+    const phi = (r_ext_b * p.eta_infra) / total_bill_b;
+
+    sing_pts = (phi >= p.singularity_phi_thresh) ? (sing_pts + 1) : 0;
+    if (sing_yr === null && sing_pts >= 9) sing_yr = t;
+
+    const commit_ramp = 1.0 / (1.0 + Math.exp(-3.8 * (t - 2026.5)));
+    const phi_gap = (p.bubble_phi_trigger + 0.12 * p.credit_tightening) - phi;
+
+    const us_brake_val = Math.max(0.20, 1.0 - p.us_capex_sensitivity * Math.max(0.0, phi_gap) * (1.0 + 0.55 * p.credit_tightening));
+    const cn_brake_val = Math.max(0.55, 1.0 - (1.0 - p.cn_policy_cushion) * Math.max(0.0, phi_gap) * 1.1);
+
+    const us_sing_val = (phi >= p.singularity_phi_thresh) ? 1.28 : 1.0;
+    const cn_sing_val = (phi >= p.singularity_phi_thresh) ? 1.15 : 1.0;
+
+    const raw_target_us = (phi_gap > 0.0) ? us_brake_val : us_sing_val;
+    const raw_target_cn = (phi_gap > 0.0) ? cn_brake_val : cn_sing_val;
+
+    const target_us_th = 1.0 + commit_ramp * (raw_target_us - 1.0);
+    const target_cn_th = 1.0 + commit_ramp * (raw_target_cn - 1.0);
+
+    const d_us_th = (target_us_th - us_capex_th) / 0.60;
+    const d_cn_th = (target_cn_th - cn_capex_th) / 0.90;
+
+    const jevons_mult = 1.0 + p.jevons_rebound * (1.0 - Math.exp(-0.5 * dt_from_t0));
+    const us_desired_add = 0.38 * us_total_gw * us_capex_th * jevons_mult;
+    const grid_rem = Math.max(0.0, p.us_grid_net_cap_gw - us_grid_added_cum);
+    const us_grid_inflow = Math.min(0.70 * us_desired_add, grid_rem / p.us_grid_delay_yr);
+
+    const us_btm_cap_t = us_btm_max_add * (0.45 + 0.55 * Math.min(1.0, dt_from_t0 / 3.0));
+    const us_btm_inflow = Math.min(5.0, Math.min(Math.max(0.0, us_desired_add - us_grid_inflow), us_btm_cap_t * us_capex_th));
+
+    const cn_power_inflow = (0.28 * cn_power_gw * cn_capex_th * jevons_mult) / Math.max(0.5, p.cn_grid_delay_yr);
+
+    const d_unbraked = 0.38 * us_total_gw * jevons_mult;
+    const q_grid_unbraked = Math.min(0.70 * d_unbraked, grid_rem / p.us_grid_delay_yr);
+    const q_btm_unbraked = Math.min(5.0, Math.min(Math.max(0.0, d_unbraked - q_grid_unbraked), us_btm_cap_t));
+    const q_phys_total = q_grid_unbraked + q_btm_unbraked;
+
+    const hit_grid_now = (q_phys_total / Math.max(1e-6, d_unbraked)) < 0.55;
+    const hit_cap_now = us_capex_th < 0.72;
+
+    if (t_grid_wall === null && hit_grid_now) t_grid_wall = t;
+    if (t_cap_wall === null && hit_cap_now) t_cap_wall = t;
+    if (t >= 2026.5 && t <= 2029.5) min_phi_27_29 = Math.min(min_phi_27_29, phi);
+
+    hist.push({
+      t, us_grid_gw, us_btm_gw, us_total_gw, us_eff_it_gw,
+      cn_power_gw, cn_chips_m, cn_hbm_supply_m, cn_eff_it_gw,
+      us_eff_compute, cn_eff_compute, ratio_us_cn, psi,
+      paid_fast_gw, paid_deep_gw, global_eff_supply_gw, idle_frac,
+      price_idx, unit_rev_per_gw, r_ext_b, total_bill_b, phi,
+      us_capex_th, cn_capex_th, hit_grid_now, hit_cap_now
+    });
+
+    if (i < nSteps - 1) {
+      us_grid_gw = us_grid_gw + us_grid_inflow * dt;
+      us_grid_added_cum = us_grid_added_cum + us_grid_inflow * dt;
+      us_btm_gw = us_btm_gw + us_btm_inflow * dt;
+      cn_power_gw = cn_power_gw + cn_power_inflow * dt;
+      cn_chips_m = Math.max(0.2, cn_chips_m + (cn_chip_inflow - cn_chip_retire) * dt);
+      paid_fast_gw = Math.max(0.5, paid_fast_gw + d_paid_fast * dt);
+      paid_deep_gw = Math.max(0.1, paid_deep_gw + d_paid_deep * dt);
+      us_capex_th = Math.min(1.40, Math.max(0.15, us_capex_th + d_us_th * dt));
+      cn_capex_th = Math.min(1.30, Math.max(0.45, cn_capex_th + d_cn_th * dt));
+    }
+  }
+
+  const last = hist[hist.length - 1];
+  let first_wall = "NO_WALL";
+  if (t_cap_wall !== null && (t_grid_wall === null || t_cap_wall < t_grid_wall)) first_wall = "CAPITAL_FIRST";
+  else if (t_grid_wall !== null && (t_cap_wall === null || t_grid_wall < t_cap_wall)) first_wall = "GRID_FIRST";
+  else if (t_cap_wall !== null && t_grid_wall !== null && t_cap_wall === t_grid_wall) first_wall = "SIMULTANEOUS_BOTH";
+
+  const double_wave = (t_cap_wall !== null) && (t_cap_wall <= 2029.5) && ((last.phi - min_phi_27_29) >= 0.10);
+  return { hist, t_cap_wall, t_grid_wall, first_wall, sing_yr, double_wave };
+}
+
+/* ==========================================================================
+   2. NODES, LOOPS & PLAIN-LANGUAGE 3-PART METADATA (VERBATIM .mdl PARITY)
+   ========================================================================== */
+const DEFAULT_NODES = [
+  {
+    id: "us_grid", kind: "stock", duel: ["D1"], color: "#38bdf8",
+    x: 130, y: 95, w: 146, h: 56,
+    storyName: "美国大电网", auditName: "US Grid GW",
+    valFn: s => `${s.us_grid_gw.toFixed(1)} GW`, subFn: s => `总电 ${s.us_total_gw.toFixed(1)} GW`,
+    what: "美国传统公共电网给 AI 数据中心批出来的供电容量。",
+    why: "受限于 2.5–3.5 年并网排队、大型变压器 128–160 周排期，以及 RAND 33–77 GW 净新增上限，跑得远比资本画饼慢。",
+    calc: s => `当前公共电网 ${s.us_grid_gw.toFixed(1)} GW（2025 起点 16.0 GW）；加上自建表后电共 ${s.us_total_gw.toFixed(1)} GW。`,
+    mdl: "US_Grid_GW = INTEG(MIN(0.70*US_Desired_Add, Grid_Rem/US_Grid_Delay), 16.0)"
+  },
+  {
+    id: "us_btm", kind: "stock", duel: ["D1"], color: "#38bdf8",
+    x: 130, y: 205, w: 146, h: 56,
+    storyName: "表后自建电厂", auditName: "US BTM GW",
+    valFn: s => `${s.us_btm_gw.toFixed(1)} GW`, subFn: s => `占比 ${(s.us_btm_gw/s.us_total_gw*100).toFixed(0)}%`,
+    what: "巨头嫌并网太慢，自己买燃气轮机/燃料电池就地发电的「应急外挂」。",
+    why: "物理交付被涡轮机产能硬顶在 ≤5 GW/年，且电价贵出 $38/MWh，虽然救急，却把电费账单越推越重。",
+    calc: s => `当前表后自建 ${s.us_btm_gw.toFixed(1)} GW，占美国总 AI 用电 ${(s.us_btm_gw/s.us_total_gw*100).toFixed(1)}%。`,
+    mdl: "US_BTM_Inflow = MIN(5.0, MIN(MAX(0, US_Desired_Add - US_Grid_Inflow), BTM_Cap_t * US_CapEx_Th))"
+  },
+  {
+    id: "us_comp", kind: "aux", duel: ["D1", "D2"], color: "#38bdf8",
+    x: 355, y: 145, w: 144, h: 50,
+    storyName: "美国有效算力", auditName: "US Eff Compute",
+    valFn: s => `${s.us_eff_it_gw.toFixed(1)} IT·GW`, subFn: s => `美/中 ${s.ratio_us_cn.toFixed(1)}×`,
+    what: "把美国机房总电力扣掉制冷损耗（PUE），再乘上芯片能效、集群效率、忙时利用率（65%）和算法进步后，真正干活的算力。",
+    why: "靠 Rubin 世代每瓦算力翻倍与 FP8 加速，能把有限电力榨出更多有效算力，但仍逃不过折旧账单。",
+    calc: s => `有效 IT 电力 ${s.us_eff_it_gw.toFixed(1)} GW，中美有效算力倍差 ${s.ratio_us_cn.toFixed(1)}×。`,
+    mdl: "US_Eff_Compute = (US_Total_GW/US_PUE) * US_FLOPS_W * US_MFU * US_Util(0.65) * Algo_Shared"
+  },
+  {
+    id: "cn_power", kind: "stock", duel: ["D2"], color: "#f87171",
+    x: 130, y: 350, w: 146, h: 56,
+    storyName: "中国充沛电力", auditName: "CN Power GW",
+    valFn: s => `${s.cn_power_gw.toFixed(1)} GW`, subFn: s => `并网 1.1 年`,
+    what: "中国数据中心可用的充沛电力底座（电价约 0.39 元/度，并网仅 ~1.1 年）。",
+    why: "特高压与基建响应快，电力不是中国 AI 的短板；真正卡住算力天花板的是下面的芯片与 HBM 池。",
+    calc: s => `当前中国机房电力池 ${s.cn_power_gw.toFixed(1)} GW，远高于芯片实际能吃掉的 ${s.cn_eff_it_gw.toFixed(1)} IT·GW。`,
+    mdl: "CN_Power_Inflow = (0.28 * CN_Power_GW * CN_CapEx_Th * Jevons_Mult) / MAX(0.5, CN_Grid_Delay)"
+  },
+  {
+    id: "cn_chips", kind: "stock", duel: ["D2"], color: "#f87171",
+    x: 130, y: 460, w: 146, h: 56,
+    storyName: "国产芯片与HBM池", auditName: "CN Chips (M)",
+    valFn: s => `${s.cn_chips_m.toFixed(2)}M 颗`, subFn: s => `HBM年供 ${s.cn_hbm_supply_m.toFixed(2)}M`,
+    what: "受无 EUV 7nm 良率与国产 HBM 良率双重约束的国产算力卡总存量。",
+    why: "2027 年 HBM 年供应严锁 0.80M 颗，按木桶短板 MIN(晶圆, HBM) 注入，并随寿命折旧退役。",
+    calc: s => `在役芯片 ${s.cn_chips_m.toFixed(2)}M 颗，当年 HBM 供应上限 ${s.cn_hbm_supply_m.toFixed(2)}M 颗。`,
+    mdl: "CN_Chip_Inflow = MIN(CN_Wafer_Supply_M, CN_HBM_Supply_M) * MIN(1.15, CN_CapEx_Th)"
+  },
+  {
+    id: "cn_comp", kind: "aux", duel: ["D2"], color: "#f87171",
+    x: 355, y: 405, w: 144, h: 50,
+    storyName: "中国有效算力", auditName: "CN Eff Compute",
+    valFn: s => `${s.cn_eff_it_gw.toFixed(1)} IT·GW`, subFn: s => `受芯短板锁定`,
+    what: "在充沛电力与芯片池取短板后，中国实际可交付的有效 AI 算力。",
+    why: "电力够用但受芯片短板锁定；算法优化带来早期追赶（4.5 个月开源半衰期），2029 后随良率爬坡逐步收窄倍差。",
+    calc: s => `有效 IT 电力 ${s.cn_eff_it_gw.toFixed(1)} GW（对比美国 ${s.us_eff_it_gw.toFixed(1)} GW），对称利用率后倍差 ${s.ratio_us_cn.toFixed(1)}×。`,
+    mdl: "CN_Eff_IT_GW = MIN(CN_Power_GW / CN_PUE, CN_Chips_M * 1.35)"
+  },
+  {
+    id: "psi_obs", kind: "obs", duel: ["D2"], color: "#94a3b8",
+    x: 355, y: 505, w: 144, h: 44,
+    storyName: "电费幻觉仪 Ψ", auditName: "Observer Ψ",
+    valFn: s => `Ψ = ${s.psi.toFixed(2)}×`, subFn: s => `独立观测仪(非闭环)`,
+    what: "把「中国电价更便宜」和「美国芯片每瓦算力更高」放在同一杆秤上算：干同样活，中国单位算力电费是美国的几倍？",
+    why: "中国电价虽然便宜一半多，但芯片每瓦能效差 2.2×–4.2×，两相抵消后反而要多花约 2 倍电费（但仍不含折旧与 MFU）。",
+    calc: s => `当前 Ψ = ${s.psi.toFixed(2)}×（>1 代表同等算力下中方单位电费更高）。`,
+    mdl: "Psi = (CN_Elec_USD / US_Elec_t) * (CN_PUE / US_PUE_t) * (US_FLOPS_W / CN_FLOPS_W)"
+  },
+  {
+    id: "paid_fast", kind: "stock", duel: ["D3"], color: "#fbbf24",
+    x: 615, y: 95, w: 150, h: 56,
+    storyName: "写字楼快钱池", auditName: "Paid Fast GW",
+    valFn: s => `${s.paid_fast_gw.toFixed(1)} GW`, subFn: s => `1.65年快速封顶`,
+    what: "写代码、客服、营销文案、SaaS 订阅等「马上能刷卡买单」的轻软件算力需求。",
+    why: "落地快（1.65 年），2026 年冲到 $200B，但盘子天花板有限（2032 约 $450B），很快就被海量新建机房喂饱。",
+    calc: s => `当前快钱池吃掉 ${s.paid_fast_gw.toFixed(1)} GW，占全球有效付费算力 ${(s.paid_fast_gw/(s.paid_fast_gw+s.paid_deep_gw)*100).toFixed(0)}%。`,
+    mdl: "d(Paid_Fast_GW)/dt = (MIN(Fast_Demand_GW, 0.88*Global_Supply) - Paid_Fast_GW) / Eff_Tau_Fast"
+  },
+  {
+    id: "paid_deep", kind: "stock", duel: ["D3"], color: "#a78bfa",
+    x: 615, y: 215, w: 150, h: 56,
+    storyName: "医疗制造慢钱池", auditName: "Paid Deep GW",
+    valFn: s => `${s.paid_deep_gw.toFixed(1)} GW`, subFn: s => `慢熬 6.0 年`,
+    what: "新药研发、工业制造、机器人、能源调度等真正万亿级但审批/改造极慢的深实体需求。",
+    why: "要熬 5–7 年才能规模化掏真金白银——它和快钱池之间的时间断层，正是把 97.11% 平行宇宙拖进资本墙的头号真凶！",
+    calc: s => `当前慢钱池仅吃掉 ${s.paid_deep_gw.toFixed(1)} GW；全局闲置率 ${(s.idle_frac*100).toFixed(1)}%。`,
+    mdl: "d(Paid_Deep_GW)/dt = (MIN(Deep_Demand_GW, MAX(0, Global_Supply - Paid_Fast)) - Paid_Deep_GW) / Eff_Tau_Deep"
+  },
+  {
+    id: "price_idx", kind: "aux", duel: ["D3"], color: "#f59e0b",
+    x: 615, y: 340, w: 150, h: 50,
+    storyName: "单价内卷地板", auditName: "Price_Idx (B6)",
+    valFn: s => `${(s.price_idx*100).toFixed(0)}%`, subFn: s => `$${s.unit_rev_per_gw.toFixed(1)}B/GW`,
+    what: "闭源推理降本 + 开源 4.5 个月追赶 + 机房闲置打价格战，把每 GW 能收到的终端单价一路往下压。",
+    why: "技术越省钱、机房越空置，价格卷得越狠（实证 2026 半年跌 48%–54%），直到撞上运营成本地板。",
+    calc: s => `当前单价指数 ${(s.price_idx*100).toFixed(1)}%，折合每 GW 终端年收入 $${s.unit_rev_per_gw.toFixed(1)}B。`,
+    mdl: "Price_Idx = MAX(Floor_Idx, exp(-net_defl*dt_post26) * exp(-idle_elast*MAX(0, Idle-0.15)))"
+  },
+  {
+    id: "r_ext", kind: "aux", duel: ["D1", "D3"], color: "#34d399",
+    x: 895, y: 135, w: 152, h: 52,
+    storyName: "全球净付费营收", auditName: "R_ext ($B/yr)",
+    valFn: s => `$${s.r_ext_b.toFixed(0)}B/年`, subFn: s => `账单 $${s.total_bill_b.toFixed(0)}B`,
+    what: "剥离掉巨头左手倒右手的关联内循环（α_circ ≈ 15%）后，全球真实客户掏出来的外部净营收。",
+    why: "它由「快钱池 + 慢钱池」乘以「内卷后的单价」决定，再乘以全链可分回基建的贡献率 η=0.45 才能用来还电费和折旧。",
+    calc: s => `外部净营收 $${s.r_ext_b.toFixed(1)}B/年，对比全球 AI 基建年总账单（折旧+运维+电费）$${s.total_bill_b.toFixed(1)}B/年。`,
+    mdl: "R_ext_B = (Paid_Fast_GW + Paid_Deep_GW) * Unit_Rev_Per_GW * (1 - Alpha_t)"
+  },
+  {
+    id: "phi_node", kind: "aux", duel: ["D1", "D3"], color: "#fb7185",
+    x: 895, y: 275, w: 152, h: 58,
+    storyName: "自造血比率 Φ", auditName: "Cash Ratio Φ",
+    valFn: s => `Φ = ${s.phi.toFixed(2)}`, subFn: s => s.phi >= 1 ? "已跨过奇点!" : (s.phi < 0.62 ? "低于刹车线 0.62" : "刀锋承压区"),
+    what: "AI 基础设施「自己赚回来的钱」除以「每年必须付的 GPU 折旧 + 机房运维 + 电费账单」。",
+    why: "Φ ≥ 1.0 才算自我造血（经济奇点）；一旦跌破 0.62（信用收紧时 0.74），华尔街和云厂 CFO 就会踩资本刹车。",
+    calc: s => `当前 Φ = ${s.phi.toFixed(3)}（外部净营收 $${s.r_ext_b.toFixed(0)}B × 0.45 ÷ 账单 $${s.total_bill_b.toFixed(0)}B）。`,
+    mdl: "Phi = (R_ext_B * eta_infra) / (Global_IT_GW*(GPU_Dep*(4.5/life)+Infra_Fixed) + US_Pow_Bill + CN_Pow_Bill)"
+  },
+  {
+    id: "us_th", kind: "stock", duel: ["D1", "D3"], color: "#fb7185",
+    x: 895, y: 410, w: 152, h: 56,
+    storyName: "美国资本油门", auditName: "US CapEx Throttle",
+    valFn: s => `${(s.us_capex_th*100).toFixed(0)}%`, subFn: s => s.hit_cap_now ? "⚠ 已触发资本刹车!" : "正常扩张中",
+    what: "美国云巨头和资本市场愿意往 AI 机房继续砸钱的油门开度（100% = 正常全速，<72% = 撞上资本墙）。",
+    why: "2025–2026 有在建订单惯性撑着；2026.5 后若 Φ 持续趴窝，尤其叠加银行抽贷（ct=1），油门会迅速踩死。",
+    calc: s => `当前美国资本油门 ${(s.us_capex_th*100).toFixed(1)}%（阈值 <72% 判定撞资本墙）。`,
+    mdl: "d(US_CapEx_Th)/dt = (Target_US_Th - US_CapEx_Th) / 0.60"
+  },
+  {
+    id: "cn_th", kind: "stock", duel: ["D2", "D3"], color: "#f87171",
+    x: 615, y: 475, w: 150, h: 56,
+    storyName: "中国政策托底油门", auditName: "CN CapEx Throttle",
+    valFn: s => `${(s.cn_capex_th*100).toFixed(0)}%`, subFn: s => `政策缓冲 45%`,
+    what: "中国侧在商业回报承压时的算力基建油门（有 45% 政策与国企托底缓冲，底线 55%）。",
+    why: "不像纯商业资本那样一亏就急刹车，但同样受芯片产能物理瓶颈约束，托底托的是基建而非凭空变出芯片。",
+    calc: s => `当前中国资本油门 ${(s.cn_capex_th*100).toFixed(1)}%（托底底线 55%）。`,
+    mdl: "d(CN_CapEx_Th)/dt = (Target_CN_Th - CN_CapEx_Th) / 0.90"
+  }
+];
+
+const DEFAULT_LOOPS = [
+  { id: "B1", type: "B", x: 242, y: 42, duel: ["D1"], title: "B1 美国慢电网并网延迟墙",
+    nodes: ["us_grid", "us_comp"], edges: ["e1"],
+    what: "美国公共电网 2.5–3.5 年排队与 33–77 GW 净增上限，像窄瓶颈一样死死卡住扩建速度。",
+    why: "在纯物理基线（实验 A）里，这是 95.26% 宇宙最先撞上的墙。",
+    calc: s => `美国大电网当前 ${s.us_grid_gw.toFixed(1)} GW，电网撞墙状态：${s.hit_grid_now ? "已受限" : "未撞墙"}。`,
+    mdl: "Loop B1 (Balancing): CapEx -> //2.5-3.5y Grid Delay -> US_Grid_GW -> US_Eff_Compute" },
+  { id: "B3", type: "B", x: 242, y: 265, duel: ["D1"], title: "B3 表后自建与能效调节阀",
+    nodes: ["us_btm", "us_comp", "phi_node"], edges: ["e2", "e11"],
+    what: "买燃气轮机就地发电 + 新芯片能效翻倍，帮美国绕开大电网排队。",
+    why: "但表后电物理年产能锁死 ≤5 GW/年，且更贵的电费直接灌进 B4 总账单。",
+    calc: s => `表后电厂 ${s.us_btm_gw.toFixed(1)} GW，占美总电 ${(s.us_btm_gw/s.us_total_gw*100).toFixed(1)}%。`,
+    mdl: "Loop B3 (Balancing): Grid Gap -> //1-2y BTM(<=5GW/yr) & Rubin 2x -> Relieves Grid Gap, Adds Cost to B4" },
+  { id: "B2", type: "B", x: 242, y: 520, duel: ["D2"], title: "B2 中国无 EUV 制程与 HBM 良率墙",
+    nodes: ["cn_chips", "cn_comp", "cn_power"], edges: ["e3", "e4"],
+    what: "中国不缺电，但受 7nm 与 HBM 良率独立爬坡约束（2027 严锁 0.80M 颗）。",
+    why: "芯片供给是木桶短板，使得充沛电力无法直接兑换成等量算力。",
+    calc: s => `在役芯片 ${s.cn_chips_m.toFixed(2)}M 颗，HBM 年供 ${s.cn_hbm_supply_m.toFixed(2)}M 颗。`,
+    mdl: "Loop B2 (Balancing): CN CapEx -> //3-5y 7nm & HBM Yield Wall -> CN_Eff_IT_GW" },
+  { id: "R1", type: "R", x: 490, y: 95, duel: ["D1", "D3"], title: "R1 算力扩张与内生变现引擎",
+    nodes: ["us_comp", "paid_fast", "r_ext", "phi_node", "us_th"], edges: ["e5", "e7", "e10", "e12", "e14"],
+    what: "建算力 → 卖给真实客户赚钱 → 现金流变好 → 继续加码建算力的核心正循环。",
+    why: "只有当实体买单跟得上建机房的速度，这个正飞轮才转得起来。",
+    calc: s => `外部净营收 $${s.r_ext_b.toFixed(0)}B/年，美国油门 ${(s.us_capex_th*100).toFixed(0)}%。`,
+    mdl: "Loop R1 (Reinforcing): CapEx -> Eff Compute -> Paid Demand -> R_ext -> Phi -> CapEx" },
+  { id: "B5", type: "B", x: 490, y: 265, duel: ["D3"], title: "B5 双速实体吸收漏斗（头号真凶）",
+    nodes: ["us_comp", "paid_fast", "paid_deep", "price_idx"], edges: ["e5", "e6", "e9"],
+    what: "写字楼快钱 1.65 年就喂饱了，而医疗/制造慢钱要熬 6 年——中间巨大的时间空窗让机房大面积闲置。",
+    why: "在 CRN 配对实验里，哪怕单价一分钱不跌，单开这一个开关（实验 C）就会把先撞资本墙推到 97.11%！",
+    calc: s => `快钱 ${s.paid_fast_gw.toFixed(1)} GW + 慢钱 ${s.paid_deep_gw.toFixed(1)} GW，闲置率 ${(s.idle_frac*100).toFixed(1)}%。`,
+    mdl: "Loop B5 (Balancing): Fast(1.65y) saturates before Deep(6.0y) -> Idle_Frac up -> Price_Idx down -> Phi down" },
+  { id: "B6", type: "B", x: 762, y: 265, duel: ["D3"], title: "B6 技术降本与全行业内卷通缩环",
+    nodes: ["price_idx", "r_ext", "phi_node"], edges: ["e9", "e15", "e10"],
+    what: "闭源降本 + 开源 4.5 个月追赶 + 巨头价格战，三股力量一起把 Token 单价打到腰斩。",
+    why: "单开 B6（实验 B）就把先撞资本墙从 4.68% 拉到 31.62%，并几乎清零经济奇点（0.03%）。",
+    calc: s => `当前单价指数 ${(s.price_idx*100).toFixed(1)}%（$${s.unit_rev_per_gw.toFixed(1)}B/GW）。`,
+    mdl: "Loop B6 (Balancing): Algo/Open-Source/Idle -> Price_Idx Deflation -> R_ext down -> Phi down" },
+  { id: "R2", type: "R", x: 762, y: 135, duel: ["D3"], title: "R2 经济奇点自造血正飞轮",
+    nodes: ["paid_deep", "r_ext", "phi_node"], edges: ["e8", "e10"],
+    what: "当深实体大爆发、外部营收持续盖过折旧电费（连续 ≥0.5 年 Φ ≥ 1.0），AI 彻底脱离外部输血自己滚雪球。",
+    why: "现实（实验 D/E）中 0% 触达；但在深实体 3 年突破的反事实（实验 F）中，87.12% 能走出 2000 式二次起飞。",
+    calc: s => `当前 Φ = ${s.phi.toFixed(2)}（距离奇点 1.00 还差 ${Math.max(0, 1 - s.phi).toFixed(2)}）。`,
+    mdl: "Loop R2 (Reinforcing): Sustained Phi >= 1.0 (>=0.5y) -> Self-Funded CapEx Boost (1.28x)" },
+  { id: "B4", type: "B", x: 762, y: 405, duel: ["D1", "D3"], title: "B4 资本折旧、高价电与滞回刹车墙",
+    nodes: ["phi_node", "us_th", "cn_th", "us_grid"], edges: ["e12", "e13", "e14", "e16"],
+    what: "GPU 4.5 年硬折旧 + 高价表后电把年度账单越滚越大，一旦 Φ 跌破 0.62 滞回线，资本油门被迫踩刹车。",
+    why: "一旦 2027 叠加银行抽贷（ct=1），约 29% 的宇宙连电网墙的边都摸不到就先缺钱停工了。",
+    calc: s => `全球年账单 $${s.total_bill_b.toFixed(0)}B，美油门 ${(s.us_capex_th*100).toFixed(0)}%，中油门 ${(s.cn_capex_th*100).toFixed(0)}%。`,
+    mdl: "Loop B4 (Balancing): CapEx & BTM Cost -> //3-4y Depreciation Bill -> Phi down -> Hysteresis Brake" }
+];
+
+const EDGES = [
+  { id: "e1", from: "us_grid", to: "us_comp", pol: "+", curve: 0.14, delay: true, duel: ["D1"] },
+  { id: "e2", from: "us_btm", to: "us_comp", pol: "+", curve: -0.14, delay: true, duel: ["D1"] },
+  { id: "e3", from: "cn_power", to: "cn_comp", pol: "+", curve: 0.12, delay: false, duel: ["D2"] },
+  { id: "e4", from: "cn_chips", to: "cn_comp", pol: "+", curve: -0.12, delay: true, duel: ["D2"] },
+  { id: "e17", from: "cn_comp", to: "psi_obs", pol: "obs", curve: 0, delay: false, duel: ["D2"] },
+  { id: "e5", from: "us_comp", to: "paid_fast", pol: "+", curve: -0.12, delay: false, duel: ["D1", "D3"] },
+  { id: "e6", from: "us_comp", to: "paid_deep", pol: "+", curve: 0.12, delay: true, duel: ["D3"] },
+  { id: "e7", from: "paid_fast", to: "r_ext", pol: "+", curve: -0.08, delay: false, duel: ["D3"] },
+  { id: "e8", from: "paid_deep", to: "r_ext", pol: "+", curve: 0.12, delay: false, duel: ["D3"] },
+  { id: "e9", from: "paid_deep", to: "price_idx", pol: "-", curve: 0, delay: false, duel: ["D3"] },
+  { id: "e15", from: "price_idx", to: "r_ext", pol: "+", curve: 0.16, delay: false, duel: ["D3"] },
+  { id: "e10", from: "r_ext", to: "phi_node", pol: "+", curve: 0, delay: false, duel: ["D1", "D3"] },
+  { id: "e11", from: "us_btm", to: "phi_node", pol: "-", curve: 0.22, delay: false, duel: ["D1"] },
+  { id: "e12", from: "phi_node", to: "us_th", pol: "+", curve: 0, delay: true, duel: ["D1", "D3"] },
+  { id: "e13", from: "phi_node", to: "cn_th", pol: "+", curve: 0.15, delay: true, duel: ["D2", "D3"] },
+  { id: "e14", from: "us_th", to: "us_grid", pol: "+", curve: 0.34, delay: true, duel: ["D1", "D3"] },
+  { id: "e16", from: "cn_th", to: "cn_chips", pol: "+", curve: 0.22, delay: true, duel: ["D2"] }
+];
+
+const SLIDER_SPECS = [
+  { key: "us_grid_net_cap_gw", label: "美国电网净增上限 (GW)", min: 25, max: 85, step: 1, fmt: v => `${v} GW`, src: "来源：RAND 2025–2032 净新增并网测算（33–77 GW，投运率 13%）" },
+  { key: "cn_hbm_2027_cap_m", label: "中国 2027 HBM 产能上限", min: 0.5, max: 1.5, step: 0.05, fmt: v => `${v.toFixed(2)}M 颗`, src: "来源：VIDEO-SD-010 产业调研锚点（2027 严锁 0.80M 颗）" },
+  { key: "tau_deep_yr", label: "深实体落地周期 τ_deep", min: 2.0, max: 8.0, step: 0.1, fmt: v => `${v.toFixed(1)} 年`, src: "来源：医疗临床/工业产线/机器人审批与改造实证（5.0–7.5 年）" },
+  { key: "ceiling_deep_2032_b", label: "2032 深实体付费天花板", min: 30, max: 800, step: 10, fmt: v => `$${v}B`, src: "来源：Menlo Ventures 医疗 AI $3.7B 起点外推（基准 $70B，压测 $550B）" },
+  { key: "base_enduser_rev_per_gw_b", label: "每 GW 终端基准营收", min: 12, max: 28, step: 0.5, fmt: v => `$${v.toFixed(1)}B`, src: "来源：CoreWeave GB200 + 终端支出法去重校准（$14B–$24B/GW·年）" },
+  { key: "net_gw_deflation_rate", label: "B6 年化净通缩率", min: 0.01, max: 0.22, step: 0.01, fmt: v => `${(v*100).toFixed(0)}%/年`, src: "来源：Ramp(-48%)/Silicon Data(-54%) 折算至整机柜口径（6%–18%/年）" },
+  { key: "gpu_econ_life_yr", label: "GPU 经济折旧寿命", min: 3.0, max: 6.5, step: 0.1, fmt: v => `${v.toFixed(1)} 年`, src: "来源：北美云厂财报折旧年限（3.5–5.5 年，对比 2000 暗光纤 20 年）" },
+  { key: "eta_infra", label: "全链基建可分配率 η_infra", min: 0.30, max: 0.60, step: 0.01, fmt: v => `${(v*100).toFixed(0)}%`, src: "来源：MSFT云毛利66% vs Anthropic算力费57%/Q3营业利润率15%（基准45%）" }
+];
+
+const NODE_SPARK_KEY = {
+  us_grid: "us_grid_gw", us_btm: "us_btm_gw", us_comp: "us_eff_it_gw",
+  cn_power: "cn_power_gw", cn_chips: "cn_chips_m", cn_comp: "cn_eff_it_gw",
+  psi_obs: "psi", paid_fast: "paid_fast_gw", paid_deep: "paid_deep_gw",
+  price_idx: "price_idx", r_ext: "r_ext_b", phi_node: "phi",
+  us_th: "us_capex_th", cn_th: "cn_capex_th"
+};
+
+/* ==========================================================================
+   3. STATE & RENDERING ENGINE
+   ========================================================================== */
+const state = {
+  exp: "D",
+  mode: "story",     // "story" | "audit"
+  recMode: false,
+  duel: "ALL",       // "ALL" | "D1" | "D2" | "D3"
+  chartTab: "phi",   // "phi" | "power" | "funnel"
+  selectedType: "node",
+  selectedId: "phi_node",
+  params: Object.assign({}, BASE_PARAMS, CRN_EXPERIMENTS.D.overrides),
+  sim: null,
+  stepIdx: 112,
+  playing: false,
+  playTimer: null,
+  nodes: DEFAULT_NODES.map(n => Object.assign({}, n)),
+  loops: DEFAULT_LOOPS.map(l => Object.assign({}, l)),
+};
+
+function runSimAndRender() {
+  state.sim = simulateSFD(state.params);
+  updateUIForStep();
+  drawChart();
+}
+
+function getCurrentSnap() {
+  return state.sim.hist[state.stepIdx];
+}
+
+/* ---------- SVG DIAGRAM + VENSIM LIVE EDGE-FOLLOWING DRAG ---------- */
+const SVG_NS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+
+function buildDiagram() {
+  const lz = document.getElementById("layerZones");
+  const ln = document.getElementById("layerNodes");
+  const ll = document.getElementById("layerLoops");
+  lz.innerHTML = ""; ln.innerHTML = ""; ll.innerHTML = "";
+
+  // Subtle 3-Axis Zone Backdrops
+  const zones = [
+    { x: 18, y: 20, w: 430, h: 270, stroke: "rgba(56,189,248,0.22)", label: "美国电力与算力轴" },
+    { x: 18, y: 304, w: 430, h: 242, stroke: "rgba(248,113,113,0.22)", label: "中国电力与芯片轴" },
+    { x: 515, y: 20, w: 548, h: 526, stroke: "rgba(251,191,36,0.20)", label: "全球双速商业吸收 × 资本总账 Φ" }
+  ];
+  zones.forEach(z => {
+    lz.appendChild(svgEl("rect", {
+      x: z.x, y: z.y, width: z.w, height: z.h, rx: 12,
+      fill: "rgba(255,255,255,0.015)", stroke: z.stroke, "stroke-dasharray": "5 4", "stroke-width": 1
+    }));
+    const t = svgEl("text", { x: z.x + 12, y: z.y + 18, fill: "rgba(158,176,207,0.45)", "font-size": 10.5, "font-weight": 700 });
+    t.textContent = z.label;
+    lz.appendChild(t);
+  });
+
+  // Render Nodes (with translucent progressive mini sparkline inside every box)
+  state.nodes.forEach(n => {
+    if (n.id === "psi_obs") n.h = 52;
+    const themeCol = (n.id === "us_grid" || n.id === "us_btm" || n.id === "us_comp" || n.id === "paid_fast" || n.id === "price_idx")
+      ? "#E29B3B"
+      : ((n.id === "paid_deep" || n.id === "r_ext") ? "#4AA8B5" : (n.id === "psi_obs" ? "#B6B3AA" : "#C94A38"));
+    n.color = themeCol;
+
+    const g = svgEl("g", { class: "node-group", id: `node_${n.id}`, transform: `translate(${n.x}, ${n.y})` });
+    const rx = n.kind === "stock" ? 5 : (n.kind === "obs" ? 18 : 10);
+    const fill = n.kind === "stock" ? "#1C2127" : (n.kind === "obs" ? "#14171A" : "#222830");
+    const dash = n.kind === "obs" ? "4 3" : "none";
+
+    g.appendChild(svgEl("rect", {
+      class: "node-box", x: -n.w/2, y: -n.h/2, width: n.w, height: n.h, rx,
+      fill, stroke: n.color, "stroke-dasharray": dash
+    }));
+
+    // Translucent Mini Sparkline Layer inside the node box (grows progressively with playback!)
+    const spArea = svgEl("path", { id: `sp_area_${n.id}`, fill: n.color, opacity: 0.16, style: "pointer-events:none" });
+    const spLine = svgEl("path", { id: `sp_line_${n.id}`, fill: "none", stroke: n.color, "stroke-width": 1.45, opacity: 0.58, style: "pointer-events:none" });
+    const spDot  = svgEl("circle", { id: `sp_dot_${n.id}`, r: 2.5, fill: "#ECE8DF", stroke: n.color, "stroke-width": 1.2, opacity: 0.9, style: "pointer-events:none" });
+    g.appendChild(spArea); g.appendChild(spLine); g.appendChild(spDot);
+
+    // Stock double-bar accent on left edge (Vensim visual cue)
+    if (n.kind === "stock") {
+      g.appendChild(svgEl("rect", {
+        x: -n.w/2 + 2, y: -n.h/2 + 2, width: 4, height: n.h - 4, rx: 2, fill: n.color, opacity: 0.85
+      }));
+    }
+
+    const tTitle = svgEl("text", { class: "node-title", x: 0, y: -n.h/2 + 16, "text-anchor": "middle", id: `nt_${n.id}` });
+    const tVal = svgEl("text", { class: "node-val", x: 0, y: 4, "text-anchor": "middle", fill: n.color, id: `nv_${n.id}` });
+    const tSub = svgEl("text", { class: "node-sub", x: 0, y: n.h/2 - 7, "text-anchor": "middle", id: `ns_${n.id}` });
+    g.appendChild(tTitle); g.appendChild(tVal); g.appendChild(tSub);
+
+    attachDrag(g, n, "node");
+    ln.appendChild(g);
+  });
+
+  // Render Clickable R / B Loop Emblems
+  state.loops.forEach(l => {
+    const g = svgEl("g", { class: "loop-group", id: `loop_${l.id}`, transform: `translate(${l.x}, ${l.y})` });
+    const col = l.type === "R" ? "#4AA8B5" : "#E29B3B";
+    g.appendChild(svgEl("circle", {
+      class: "loop-ring", r: 18, fill: "#1C2127", stroke: col, "stroke-width": 2, "stroke-dasharray": "28 6"
+    }));
+    const t = svgEl("text", { class: "loop-label", x: 0, y: 4, "text-anchor": "middle", fill: col });
+    t.textContent = l.id;
+    g.appendChild(t);
+
+    attachDrag(g, l, "loop");
+    ll.appendChild(g);
+  });
+
+  updateAllEdges();
+}
+
+function borderPoint(node, tx, ty) {
+  const dx = tx - node.x, dy = ty - node.y;
+  if (Math.abs(dx) < 1e-4 && Math.abs(dy) < 1e-4) return { x: node.x, y: node.y };
+  const hw = node.w / 2 + 4, hh = node.h / 2 + 4;
+  const sx = Math.abs(dx) > 1e-4 ? hw / Math.abs(dx) : 1e9;
+  const sy = Math.abs(dy) > 1e-4 ? hh / Math.abs(dy) : 1e9;
+  const s = Math.min(sx, sy);
+  return { x: node.x + dx * s, y: node.y + dy * s };
+}
+
+function updateAllEdges() {
+  const lf = document.getElementById("layerFlows");
+  const le = document.getElementById("layerEdges");
+  lf.innerHTML = ""; le.innerHTML = "";
+  const nodeMap = Object.fromEntries(state.nodes.map(n => [n.id, n]));
+
+  // Draw Vensim Boundary Cloud + Double-Line Flow Pipe with Bowtie Valve for key Stocks
+  const flowStocks = ["us_grid", "us_btm", "cn_power", "cn_chips"];
+  flowStocks.forEach(id => {
+    const n = nodeMap[id];
+    const sx = n.x - n.w / 2 - 46, sy = n.y;
+    const ex = n.x - n.w / 2 - 2, ey = n.y;
+    const mx = (sx + ex) / 2;
+    lf.appendChild(svgEl("path", { class: "flow-pipe", d: `M ${sx+12} ${sy} L ${ex} ${ey}` }));
+    lf.appendChild(svgEl("path", { class: "flow-pipe-inner", d: `M ${sx+12} ${sy} L ${ex} ${ey}` }));
+    // Cloud
+    lf.appendChild(svgEl("circle", { cx: sx + 6, cy: sy, r: 8, fill: "#1e293b", stroke: "#64748b", "stroke-width": 1.2, "stroke-dasharray": "3 2" }));
+    // Bowtie valve
+    lf.appendChild(svgEl("polygon", {
+      class: "flow-valve",
+      points: `${mx-6},${sy-5} ${mx+6},${sy+5} ${mx+6},${sy-5} ${mx-6},${sy+5}`
+    }));
+  });
+
+  // Draw Curved Causal Links
+  EDGES.forEach(e => {
+    const a = nodeMap[e.from], b = nodeMap[e.to];
+    if (!a || !b) return;
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const cx = mx - dy * e.curve, cy = my + dx * e.curve;
+    const p1 = borderPoint(a, cx, cy);
+    const p2 = borderPoint(b, cx, cy);
+
+    const stroke = e.pol === "+" ? "#38bdf8" : (e.pol === "-" ? "#fb7185" : "#94a3b8");
+    const marker = e.pol === "+" ? "url(#arr-pos)" : (e.pol === "-" ? "url(#arr-neg)" : "url(#arr-obs)");
+    const dash = e.pol === "obs" ? "4 3" : "none";
+
+    const path = svgEl("path", {
+      id: `edge_${e.id}`,
+      class: "edge-path",
+      d: `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`,
+      stroke, "stroke-width": 1.5, "stroke-dasharray": dash, "marker-end": marker, opacity: 0.72
+    });
+    le.appendChild(path);
+
+    // Midpoint on quadratic Bezier (t=0.5)
+    const lx = 0.25 * p1.x + 0.5 * cx + 0.25 * p2.x;
+    const ly = 0.25 * p1.y + 0.5 * cy + 0.25 * p2.y;
+    if (e.pol !== "obs") {
+      const lbl = svgEl("text", { class: "edge-pol", x: lx, y: ly - 4, "text-anchor": "middle", fill: stroke });
+      lbl.textContent = e.delay ? `${e.pol} //` : e.pol;
+      le.appendChild(lbl);
+    }
+  });
+  applyHighlights();
+}
+
+function attachDrag(el, item, kind) {
+  let down = false, moved = false, startX = 0, startY = 0, origX = 0, origY = 0;
+  const svg = document.getElementById("sfdSvg");
+
+  function clientToSvg(cx, cy) {
+    const pt = svg.createSVGPoint();
+    pt.x = cx; pt.y = cy;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  el.addEventListener("pointerdown", ev => {
+    down = true; moved = false;
+    el.setPointerCapture(ev.pointerId);
+    const p = clientToSvg(ev.clientX, ev.clientY);
+    startX = p.x; startY = p.y; origX = item.x; origY = item.y;
+  });
+
+  el.addEventListener("pointermove", ev => {
+    if (!down) return;
+    const p = clientToSvg(ev.clientX, ev.clientY);
+    const dx = p.x - startX, dy = p.y - startY;
+    if (Math.hypot(dx, dy) >= 5) moved = true;
+    if (moved) {
+      item.x = Math.max(78, Math.min(1002, origX + dx));
+      item.y = Math.max(36, Math.min(524, origY + dy));
+      el.setAttribute("transform", `translate(${item.x.toFixed(1)}, ${item.y.toFixed(1)})`);
+      updateAllEdges();
+    }
+  });
+
+  el.addEventListener("pointerup", ev => {
+    if (!down) return;
+    down = false;
+    if (!moved) {
+      state.selectedType = kind;
+      state.selectedId = item.id;
+      updateInspector();
+      applyHighlights();
+    }
+  });
+}
+
+function applyHighlights() {
+  const activeDuel = state.duel;
+  const selLoop = state.selectedType === "loop" ? state.loops.find(l => l.id === state.selectedId) : null;
+
+  state.nodes.forEach(n => {
+    const el = document.getElementById(`node_${n.id}`);
+    if (!el) return;
+    el.classList.remove("dimmed", "highlighted");
+    if (selLoop) {
+      if (selLoop.nodes.includes(n.id)) el.classList.add("highlighted");
+      else el.classList.add("dimmed");
+    } else if (activeDuel !== "ALL") {
+      if (!n.duel.includes(activeDuel)) el.classList.add("dimmed");
+    }
+    if (state.selectedType === "node" && state.selectedId === n.id) {
+      el.classList.add("highlighted");
+    }
+  });
+
+  state.loops.forEach(l => {
+    const el = document.getElementById(`loop_${l.id}`);
+    if (!el) return;
+    el.classList.remove("dimmed", "highlighted");
+    if (selLoop) {
+      if (l.id === selLoop.id) el.classList.add("highlighted");
+      else el.classList.add("dimmed");
+    } else if (activeDuel !== "ALL" && !l.duel.includes(activeDuel)) {
+      el.classList.add("dimmed");
+    }
+  });
+
+  EDGES.forEach(e => {
+    const el = document.getElementById(`edge_${e.id}`);
+    if (!el) return;
+    el.classList.remove("dimmed", "highlighted");
+    if (selLoop) {
+      if (selLoop.edges.includes(e.id)) el.classList.add("highlighted");
+      else el.classList.add("dimmed");
+    } else if (activeDuel !== "ALL" && !e.duel.includes(activeDuel)) {
+      el.classList.add("dimmed");
+    }
+  });
+}
+
+/* ---------- UPDATE LIVE NODE READOUTS, PROGRESSIVE SPARKLINES & INSPECTOR ---------- */
+function updateUIForStep() {
+  const s = getCurrentSnap();
+  const hist = state.sim.hist;
+  const maxIdx = hist.length - 1;
+  document.getElementById("yearReadout").textContent = s.t.toFixed(1);
+  document.getElementById("timeScrubber").value = state.stepIdx;
+
+  // Update SVG node text, progressive translucent mini sparkline & alert borders
+  state.nodes.forEach(n => {
+    const nt = document.getElementById(`nt_${n.id}`);
+    const nv = document.getElementById(`nv_${n.id}`);
+    const ns = document.getElementById(`ns_${n.id}`);
+    const g = document.getElementById(`node_${n.id}`);
+    if (nt) nt.textContent = state.mode === "story" ? n.storyName : n.auditName;
+    if (nv) nv.textContent = n.valFn(s);
+    if (ns) ns.textContent = n.subFn(s);
+    if (g) {
+      const isAlert = (n.id === "us_th" && s.hit_cap_now) || (n.id === "us_grid" && s.hit_grid_now) || (n.id === "phi_node" && s.phi < 0.62);
+      g.classList.toggle("alert-wall", isAlert);
+    }
+
+    // Progressive translucent mini sparkline from idx=0..state.stepIdx
+    const key = NODE_SPARK_KEY[n.id];
+    const spLine = document.getElementById(`sp_line_${n.id}`);
+    const spArea = document.getElementById(`sp_area_${n.id}`);
+    const spDot  = document.getElementById(`sp_dot_${n.id}`);
+    if (key && spLine && spArea && spDot) {
+      let vmin = Infinity, vmax = -Infinity;
+      for (let i = 0; i <= maxIdx; i++) {
+        const v = hist[i][key];
+        if (v < vmin) vmin = v;
+        if (v > vmax) vmax = v;
+      }
+      const span = Math.max(1e-6, vmax - vmin);
+      const padX = n.kind === "stock" ? 10 : 7;
+      const x0 = -n.w / 2 + padX, x1 = n.w / 2 - 7;
+      const yTop = -n.h / 2 + 12, yBot = n.h / 2 - 5;
+      const pts = [];
+      for (let i = 0; i <= state.stepIdx; i++) {
+        const x = x0 + (i / maxIdx) * (x1 - x0);
+        const norm = (hist[i][key] - vmin) / span;
+        const y = yBot - norm * (yBot - yTop);
+        pts.push([x, y]);
+      }
+      const dLine = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ");
+      const last = pts[pts.length - 1];
+      const dArea = `${dLine} L ${last[0].toFixed(1)} ${yBot.toFixed(1)} L ${pts[0][0].toFixed(1)} ${yBot.toFixed(1)} Z`;
+      spLine.setAttribute("d", dLine);
+      spArea.setAttribute("d", dArea);
+      spDot.setAttribute("cx", last[0].toFixed(1));
+      spDot.setAttribute("cy", last[1].toFixed(1));
+    }
+  });
+
+  // KPI strip
+  const kpiPhi = document.getElementById("kpiPhi");
+  kpiPhi.textContent = `Φ: ${s.phi.toFixed(2)}`;
+  kpiPhi.style.color = s.phi >= 1.0 ? "var(--accent-cash)" : (s.phi < 0.62 ? "var(--accent-warn)" : "var(--accent-fast)");
+  document.getElementById("kpiRatio").textContent = `美/中: ${s.ratio_us_cn.toFixed(1)}×`;
+
+  // Wall status footer (reveal dynamically as playback crosses wall timestamp)
+  const { t_cap_wall, t_grid_wall, double_wave } = state.sim;
+  const curT = s.t;
+  document.getElementById("stCapWall").textContent = (t_cap_wall && curT >= t_cap_wall) ? `资本墙: ${t_cap_wall.toFixed(2)}` : (t_cap_wall ? "资本墙: 即将触及" : "资本墙: 未撞");
+  document.getElementById("stGridWall").textContent = (t_grid_wall && curT >= t_grid_wall) ? `电网墙: ${t_grid_wall.toFixed(2)}` : (t_grid_wall ? "电网墙: 即将触及" : "电网墙: 未撞");
+  document.getElementById("stWave").textContent = (double_wave && curT >= 2030.0) ? "2000双波: 已触发" : (double_wave ? "2000双波: 蓄势中" : "2000双波: 未触发");
+
+  updateInspector();
+}
+
+function updateInspector() {
+  const s = getCurrentSnap();
+  const item = state.selectedType === "loop"
+    ? state.loops.find(l => l.id === state.selectedId)
+    : state.nodes.find(n => n.id === state.selectedId);
+  if (!item) return;
+
+  const title = state.selectedType === "loop"
+    ? item.title
+    : `${item.storyName}（${item.auditName}）`;
+  document.getElementById("inspTitle").textContent = title;
+  document.getElementById("inspTag").textContent = state.selectedType === "loop"
+    ? (item.type === "R" ? "正反馈飞轮" : "负反馈刹车")
+    : (item.kind === "stock" ? "存量箱 (Stock)" : (item.kind === "obs" ? "独立观测仪" : "辅助变量"));
+  document.getElementById("inspWhat").textContent = item.what;
+  document.getElementById("inspWhy").textContent = item.why;
+  document.getElementById("inspCalc").textContent = item.calc(s);
+  document.getElementById("inspMdl").textContent = item.mdl;
+}
+
+/* ---------- HIGH-DPI CANVAS CHARTS (PROGRESSIVE REVEAL WITH PLAYBACK) ---------- */
+function drawChart() {
+  if (STAGE_VIDEO) {
+    drawVideoChart();
+    return;
+  }
+  const canvas = document.getElementById("mainChart");
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  const W = rect.width, H = rect.height;
+  const pad = { l: 42, r: 44, t: 22, b: 22 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const hist = state.sim.hist;
+  const endIdx = state.stepIdx;
+  const curT = hist[endIdx].t;
+
+  ctx.clearRect(0, 0, W, H);
+  const xOf = t => pad.l + ((t - 2025.0) / 7.0) * pw;
+
+  // Grid lines
+  ctx.strokeStyle = "rgba(236,232,223,0.08)";
+  ctx.lineWidth = 1;
+  for (let yr = 2025; yr <= 2032; yr++) {
+    const x = xOf(yr);
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillStyle = "#7D858E"; ctx.font = "10px monospace"; ctx.textAlign = "center";
+    ctx.fillText(String(yr), x, H - 6);
+  }
+
+  function plotProgressiveLine(vals, yMax, color, width = 2.2, dash = [], withTipDot = true) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
+    ctx.beginPath();
+    let lastX = pad.l, lastY = H - pad.b;
+    for (let idx = 0; idx <= endIdx; idx++) {
+      const x = xOf(hist[idx].t);
+      const y = pad.t + ph - Math.min(1, Math.max(0, vals[idx] / yMax)) * ph;
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      lastX = x; lastY = y;
+    }
+    ctx.stroke();
+    if (withTipDot) {
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#ECE8DF";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(lastX, lastY, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawLegend(items) {
+    let lx = pad.l;
+    ctx.font = "10.5px sans-serif"; ctx.textAlign = "left";
+    items.forEach(it => {
+      ctx.fillStyle = it.color;
+      ctx.fillRect(lx, 6, 10, 4);
+      ctx.fillStyle = "#ECE8DF";
+      ctx.fillText(it.label, lx + 14, 11);
+      lx += ctx.measureText(it.label).width + 26;
+    });
+  }
+
+  if (state.chartTab === "phi") {
+    const maxPhi = 1.25;
+    const ySing = pad.t + ph - (1.0 / maxPhi) * ph;
+    const yBrake = pad.t + ph - (0.62 / maxPhi) * ph;
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(74,168,181,0.55)"; ctx.beginPath(); ctx.moveTo(pad.l, ySing); ctx.lineTo(W - pad.r, ySing); ctx.stroke();
+    ctx.strokeStyle = "rgba(201,74,56,0.55)"; ctx.beginPath(); ctx.moveTo(pad.l, yBrake); ctx.lineTo(W - pad.r, yBrake); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#4AA8B5"; ctx.font = "9.5px monospace"; ctx.textAlign = "right"; ctx.fillText("Φ=1.0", pad.l - 4, ySing + 3);
+    ctx.fillStyle = "#C94A38"; ctx.fillText("0.62", pad.l - 4, yBrake + 3);
+
+    const maxB = Math.max(800, ...hist.map(d => Math.max(d.r_ext_b, d.total_bill_b))) * 1.08;
+    plotProgressiveLine(hist.map(d => d.total_bill_b), maxB, "rgba(226,155,59,0.75)", 1.7, [5, 3], false);
+    plotProgressiveLine(hist.map(d => d.r_ext_b), maxB, "#4AA8B5", 2.0, [], true);
+    plotProgressiveLine(hist.map(d => d.phi), maxPhi, "#C94A38", 2.6, [], true);
+
+    ctx.fillStyle = "#B6B3AA"; ctx.textAlign = "left";
+    ctx.fillText(`$${Math.round(maxB)}B`, W - pad.r + 4, pad.t + 8);
+    ctx.fillText("$0", W - pad.r + 4, H - pad.b);
+
+    if (state.sim.t_cap_wall && curT >= state.sim.t_cap_wall) {
+      const xc = xOf(state.sim.t_cap_wall);
+      ctx.strokeStyle = "rgba(201,74,56,0.85)"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(xc, pad.t); ctx.lineTo(xc, H - pad.b); ctx.stroke();
+    }
+    if (state.sim.t_grid_wall && curT >= state.sim.t_grid_wall) {
+      const xg = xOf(state.sim.t_grid_wall);
+      ctx.strokeStyle = "rgba(226,155,59,0.8)"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(xg, pad.t); ctx.lineTo(xg, H - pad.b); ctx.stroke();
+    }
+    drawLegend([
+      { color: "#C94A38", label: "自造血 Φ (左轴)" },
+      { color: "#4AA8B5", label: "外部净营收 $B" },
+      { color: "#E29B3B", label: "全球年账单 $B" }
+    ]);
+  } else if (state.chartTab === "power") {
+    const maxGW = Math.max(95, ...hist.map(d => d.us_total_gw)) * 1.05;
+    plotProgressiveLine(hist.map(d => d.us_total_gw), maxGW, "#E29B3B", 2.5);
+    plotProgressiveLine(hist.map(d => d.cn_eff_it_gw), maxGW, "#C94A38", 2.5);
+    plotProgressiveLine(hist.map(d => d.ratio_us_cn), 60, "#4AA8B5", 1.9, [4, 3]);
+    ctx.fillStyle = "#E29B3B"; ctx.font = "9.5px monospace"; ctx.textAlign = "right";
+    ctx.fillText(`${Math.round(maxGW)}GW`, pad.l - 4, pad.t + 8);
+    ctx.fillStyle = "#4AA8B5"; ctx.textAlign = "left";
+    ctx.fillText("60x", W - pad.r + 4, pad.t + 8);
+    drawLegend([
+      { color: "#E29B3B", label: "美国总电 GW" },
+      { color: "#C94A38", label: "中国有效IT GW" },
+      { color: "#4AA8B5", label: "美/中算力倍差 (右轴)" }
+    ]);
+  } else {
+    const maxS = Math.max(60, ...hist.map(d => d.global_eff_supply_gw)) * 1.08;
+    const endX = xOf(curT);
+    // Progressive stacked areas up to endIdx
+    ctx.beginPath();
+    for (let idx = 0; idx <= endIdx; idx++) {
+      const d = hist[idx], x = xOf(d.t), y = pad.t + ph - (d.paid_fast_gw / maxS) * ph;
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.lineTo(endX, H - pad.b); ctx.lineTo(xOf(2025), H - pad.b); ctx.closePath();
+    ctx.fillStyle = "rgba(226,155,59,0.34)"; ctx.fill();
+
+    ctx.beginPath();
+    for (let idx = 0; idx <= endIdx; idx++) {
+      const d = hist[idx], x = xOf(d.t), y = pad.t + ph - ((d.paid_fast_gw + d.paid_deep_gw) / maxS) * ph;
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    for (let idx = endIdx; idx >= 0; idx--) {
+      const d = hist[idx];
+      ctx.lineTo(xOf(d.t), pad.t + ph - (d.paid_fast_gw / maxS) * ph);
+    }
+    ctx.closePath();
+    ctx.fillStyle = "rgba(74,168,181,0.42)"; ctx.fill();
+
+    plotProgressiveLine(hist.map(d => d.global_eff_supply_gw), maxS, "#B6B3AA", 1.8, [4, 3], false);
+    plotProgressiveLine(hist.map(d => d.price_idx), 1.1, "#C94A38", 2.3, [], true);
+    ctx.fillStyle = "#B6B3AA"; ctx.font = "9.5px monospace"; ctx.textAlign = "right";
+    ctx.fillText(`${Math.round(maxS)}GW`, pad.l - 4, pad.t + 8);
+    ctx.fillStyle = "#C94A38"; ctx.textAlign = "left";
+    ctx.fillText("100%", W - pad.r + 4, pad.t + 8);
+    drawLegend([
+      { color: "#E29B3B", label: "快钱池 GW" },
+      { color: "#4AA8B5", label: "慢钱池 GW" },
+      { color: "#B6B3AA", label: "总供给 GW" },
+      { color: "#C94A38", label: "单价指数 (右轴)" }
+    ]);
+  }
+
+  // Current time cursor
+  const curX = xOf(curT);
+  ctx.strokeStyle = "rgba(226,155,59,0.85)"; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(curX, pad.t); ctx.lineTo(curX, H - pad.b); ctx.stroke();
+}
+
+/* ---------- CONTROLS & EVENTS ---------- */
+function buildSliders() {
+  const box = document.getElementById("sliderList");
+  box.innerHTML = "";
+  SLIDER_SPECS.forEach(sp => {
+    const row = document.createElement("div");
+    row.className = "sl-row";
+    row.innerHTML = `
+      <div class="sl-top">
+        <span>${sp.label}</span>
+        <span class="sl-val" id="slv_${sp.key}">${sp.fmt(state.params[sp.key])}</span>
+      </div>
+      <input type="range" id="sli_${sp.key}" min="${sp.min}" max="${sp.max}" step="${sp.step}" value="${state.params[sp.key]}">
+      <div style="font-size:10px;color:var(--text-muted);line-height:1.3;margin-top:1px;">${sp.src}</div>
+    `;
+    box.appendChild(row);
+    row.querySelector("input").addEventListener("input", e => {
+      const v = parseFloat(e.target.value);
+      state.params[sp.key] = v;
+      document.getElementById(`slv_${sp.key}`).textContent = sp.fmt(v);
+      e.target.style.setProperty("--slider-progress", `${((v - sp.min) / (sp.max - sp.min)) * 100}%`);
+      runSimAndRender();
+      if (STAGE_VIDEO) updateVideoDemoUI();
+    });
+  });
+}
+
+function syncControlsUI() {
+  ["sw_deflation", "sw_circ_strip", "sw_dual_speed_cap", "credit_tightening"].forEach(k => {
+    const on = state.params[k] > 0.5;
+    const pill = document.getElementById(`pill_${k}`);
+    pill.textContent = on ? "ON" : "OFF";
+    pill.className = `sw-pill ${on ? "sw-on" : "sw-off"}`;
+  });
+  SLIDER_SPECS.forEach(sp => {
+    const inp = document.getElementById(`sli_${sp.key}`);
+    const val = document.getElementById(`slv_${sp.key}`);
+    if (inp) {
+      inp.value = state.params[sp.key];
+      inp.style.setProperty("--slider-progress", `${((state.params[sp.key] - sp.min) / (sp.max - sp.min)) * 100}%`);
+    }
+    if (val) val.textContent = sp.fmt(state.params[sp.key]);
+  });
+}
+
+const LT_META = {
+  A: { cond: "关掉全部经济刹车 (0/0/0/0)", verdict: "95.26% 先撞美国电网墙" },
+  B: { cond: "仅打开单价腰斩通缩 (1/0/0/0)", verdict: "31.62% 先撞资本 (奇点0.03%)" },
+  C: { cond: "仅打开快1.65y/慢6y断层 (0/0/1/0)", verdict: "97.11% 先撞资本墙 (头号真凶)" },
+  D: { cond: "通缩 + 剥离内循环 + 双速 (1/1/1/0)", verdict: "99.96% 先撞资本墙 (Φ=0.231)" },
+  E: { cond: "全现实 + 2027 银行抽贷 (1/1/1/1)", verdict: "100% 撞资本 · 29%摸不到电网墙" },
+  F: { cond: "慢钱提速至2.8年 + 万亿深实体池", verdict: "87.12% 走出2000式先爆后起双波" }
+};
+function selectExperiment(expKey) {
+  state.exp = expKey;
+  const ex = CRN_EXPERIMENTS[expKey];
+  state.params = Object.assign({}, BASE_PARAMS, ex.overrides);
+  document.querySelectorAll(".exp-pill").forEach(b => {
+    b.classList.remove("active", "active-warn", "active-good");
+    if (b.dataset.exp === expKey) b.classList.add(ex.mc.tone);
+  });
+  document.getElementById("mcCapPct").textContent = `资本先撞 ${ex.mc.cap}`;
+  document.getElementById("mcGridPct").textContent = `电网先撞 ${ex.mc.grid}`;
+  document.getElementById("mcPhiP50").textContent = `2032 Φ=${ex.mc.phi}`;
+  document.getElementById("ltExpName").textContent = ex.name;
+  document.getElementById("ltCondition").textContent = LT_META[expKey].cond;
+  const lv = document.getElementById("ltVerdict");
+  lv.textContent = LT_META[expKey].verdict;
+  lv.style.color = ex.mc.tone === "active-good" ? "var(--accent-cash)" : (ex.mc.tone === "active-warn" ? "var(--accent-warn)" : "var(--accent-us)");
+  syncControlsUI();
+  runSimAndRender();
+}
+
+function setMode(m) {
+  state.mode = m;
+  const st = document.getElementById("stage");
+  st.classList.toggle("story-mode", m === "story");
+  document.getElementById("btnModeStory").classList.toggle("active", m === "story");
+  document.getElementById("btnModeAudit").classList.toggle("active", m === "audit");
+  updateUIForStep();
+}
+
+function toggleRecMode() {
+  state.recMode = !state.recMode;
+  document.getElementById("stage").classList.toggle("rec-mode", state.recMode);
+  document.getElementById("btnRecMode").classList.toggle("active", state.recMode);
+  setTimeout(drawChart, 50);
+}
+
+function togglePlay() {
+  state.playing = !state.playing;
+  const btn = document.getElementById("btnPlay");
+  if (state.playing) {
+    if (state.stepIdx >= 112) state.stepIdx = 0;
+    btn.textContent = "⏸ 暂停 (Space)";
+    state.playTimer = setInterval(() => {
+      if (state.stepIdx < 112) {
+        state.stepIdx++;
+        updateUIForStep();
+        drawChart();
+      } else {
+        togglePlay();
+      }
+    }, 130);
+  } else {
+    btn.textContent = "▶ 播放 (Space)";
+    clearInterval(state.playTimer);
+  }
+}
+
+function wireEvents() {
+  document.getElementById("btnModeStory").onclick = () => setMode("story");
+  document.getElementById("btnModeAudit").onclick = () => setMode("audit");
+  document.getElementById("btnRecMode").onclick = toggleRecMode;
+  document.getElementById("btnPlay").onclick = togglePlay;
+  document.getElementById("btnBrief").onclick = () => document.getElementById("overlayBrief").classList.remove("hidden");
+  document.getElementById("btnScope").onclick = () => document.getElementById("overlayScope").classList.remove("hidden");
+  document.getElementById("btnCloseScope").onclick = () => document.getElementById("overlayScope").classList.add("hidden");
+  document.getElementById("btnEnterStory").onclick = () => { setMode("story"); document.getElementById("overlayBrief").classList.add("hidden"); };
+  document.getElementById("btnEnterAudit").onclick = () => { setMode("audit"); document.getElementById("overlayBrief").classList.add("hidden"); };
+
+  document.querySelectorAll(".exp-pill").forEach(b => b.onclick = () => selectExperiment(b.dataset.exp));
+  document.querySelectorAll(".duel-btn[data-duel]").forEach(b => {
+    b.onclick = () => {
+      state.duel = b.dataset.duel;
+      document.querySelectorAll(".duel-btn[data-duel]").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      if (state.selectedType === "loop") { state.selectedType = "node"; state.selectedId = "phi_node"; }
+      applyHighlights();
+    };
+  });
+
+  document.getElementById("btnResetLayout").onclick = () => {
+    state.nodes = DEFAULT_NODES.map(n => Object.assign({}, n));
+    state.loops = DEFAULT_LOOPS.map(l => Object.assign({}, l));
+    buildDiagram();
+    updateUIForStep();
+  };
+
+  document.querySelectorAll(".ctab").forEach(b => {
+    b.onclick = () => {
+      state.chartTab = b.dataset.chart;
+      document.querySelectorAll(".ctab").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      drawChart();
+    };
+  });
+
+  document.querySelectorAll(".ltab").forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll(".ltab").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      const showCtrl = b.dataset.ltab === "controls";
+      document.getElementById("tabInspect").style.display = showCtrl ? "none" : "block";
+      document.getElementById("tabControls").style.display = showCtrl ? "block" : "none";
+    };
+  });
+
+  document.querySelectorAll(".sw-item").forEach(el => {
+    el.onclick = () => {
+      const k = el.dataset.sw;
+      state.params[k] = state.params[k] > 0.5 ? 0.0 : 1.0;
+      syncControlsUI();
+      runSimAndRender();
+    };
+  });
+
+  document.getElementById("btnResetParams").onclick = () => selectExperiment(state.exp);
+
+  document.getElementById("timeScrubber").addEventListener("input", e => {
+    state.stepIdx = parseInt(e.target.value, 10);
+    updateUIForStep();
+    drawChart();
+  });
+
+  window.addEventListener("keydown", ev => {
+    if (ev.target.tagName === "INPUT") return;
+    if (ev.code === "Space") { ev.preventDefault(); togglePlay(); }
+    if (ev.key === "m" || ev.key === "M") toggleRecMode();
+  });
+  window.addEventListener("resize", drawChart);
+}
+
+/* ==========================================================================
+   4. VIDEO STAGE MODE (?stage=video) — ZERO IMPACT ON DEFAULT MODE
+   ========================================================================== */
+const URL_QS = new URLSearchParams(window.location.search);
+const STAGE_VIDEO = URL_QS.get("stage") === "video";
+const STAGE_VIEW = URL_QS.get("view") || "demo";
+const STAGE_EXP = URL_QS.get("exp");
+const STAGE_TAU = URL_QS.get("tau");
+
+// Exact 29-point quarterly CRN Monte Carlo trajectories (N=10,000, exported from 03_us_china_3axis_sim_mc_v2_1.py)
+const VIDEO_CRN_MC = {
+  D: {
+    t: [2025.0, 2025.25, 2025.5, 2025.75, 2026.0, 2026.25, 2026.5, 2026.75, 2027.0, 2027.25, 2027.5, 2027.75, 2028.0, 2028.25, 2028.5, 2028.75, 2029.0, 2029.25, 2029.5, 2029.75, 2030.0, 2030.25, 2030.5, 2030.75, 2031.0, 2031.25, 2031.5, 2031.75, 2032.0],
+    phi_p10: [0.1007, 0.1386, 0.177, 0.2109, 0.2365, 0.2383, 0.2233, 0.2114, 0.2043, 0.2015, 0.2011, 0.2021, 0.2037, 0.2054, 0.2069, 0.2076, 0.2078, 0.207, 0.2058, 0.2043, 0.2017, 0.1996, 0.1969, 0.1939, 0.191, 0.1879, 0.1847, 0.1814, 0.1781],
+    phi_p50: [0.1348, 0.1723, 0.2195, 0.2614, 0.2932, 0.2956, 0.2774, 0.263, 0.255, 0.2524, 0.2532, 0.2563, 0.2594, 0.2624, 0.2648, 0.2661, 0.2666, 0.266, 0.2646, 0.2624, 0.2596, 0.2566, 0.253, 0.2495, 0.2458, 0.2418, 0.2382, 0.2346, 0.231],
+    phi_p90: [0.1784, 0.2113, 0.2655, 0.3168, 0.3565, 0.3596, 0.3382, 0.3209, 0.3123, 0.3112, 0.3153, 0.3214, 0.3276, 0.334, 0.3391, 0.3428, 0.3448, 0.3458, 0.3448, 0.343, 0.3411, 0.3383, 0.3357, 0.3333, 0.3307, 0.3278, 0.3246, 0.3218, 0.3184],
+    th_p50: [1.0, 0.9986, 0.9954, 0.9888, 0.9746, 0.9446, 0.8843, 0.7886, 0.6764, 0.573, 0.4928, 0.4361, 0.3997, 0.3778, 0.3646, 0.3575, 0.3536, 0.3506, 0.3483, 0.3457, 0.3424, 0.3384, 0.3336, 0.3285, 0.3223, 0.3163, 0.3095, 0.3028, 0.2963],
+    rext_p50: [42.5, 58.9, 81.8, 107.0, 131.7, 145.6, 149.2, 153.1, 159.5, 168.2, 178.4, 189.4, 200.8, 212.1, 222.7, 232.7, 241.9, 250.5, 258.4, 265.7, 272.3, 278.1, 283.4, 288.2, 292.7, 296.4, 299.8, 302.7, 305.0],
+    bill_p50: [139.3, 152.4, 167.0, 183.0, 200.7, 219.7, 239.8, 260.0, 279.4, 297.6, 314.3, 329.8, 344.7, 359.7, 374.8, 389.8, 404.9, 420.1, 435.4, 450.9, 466.3, 481.9, 497.3, 512.6, 527.5, 542.1, 556.4, 569.9, 583.4]
+  },
+  F: {
+    t: [2025.0, 2025.25, 2025.5, 2025.75, 2026.0, 2026.25, 2026.5, 2026.75, 2027.0, 2027.25, 2027.5, 2027.75, 2028.0, 2028.25, 2028.5, 2028.75, 2029.0, 2029.25, 2029.5, 2029.75, 2030.0, 2030.25, 2030.5, 2030.75, 2031.0, 2031.25, 2031.5, 2031.75, 2032.0],
+    phi_p10: [0.1504, 0.182, 0.2224, 0.2612, 0.2902, 0.3033, 0.298, 0.2975, 0.3045, 0.318, 0.3349, 0.3536, 0.3719, 0.3888, 0.4035, 0.4162, 0.4276, 0.437, 0.446, 0.4541, 0.4621, 0.4699, 0.477, 0.4831, 0.4874, 0.4906, 0.493, 0.494, 0.4943],
+    phi_p50: [0.1878, 0.2121, 0.2571, 0.3024, 0.3382, 0.3534, 0.3478, 0.3475, 0.357, 0.3738, 0.3945, 0.4162, 0.4372, 0.4568, 0.4747, 0.4909, 0.506, 0.5207, 0.5351, 0.5496, 0.5629, 0.5742, 0.5839, 0.5917, 0.5975, 0.6013, 0.6042, 0.605, 0.6049],
+    phi_p90: [0.2315, 0.2461, 0.2956, 0.3478, 0.3901, 0.4076, 0.4015, 0.4022, 0.4153, 0.4369, 0.4632, 0.4905, 0.517, 0.5415, 0.5658, 0.5899, 0.6135, 0.6354, 0.6555, 0.6739, 0.6917, 0.7075, 0.7207, 0.7309, 0.7382, 0.7432, 0.7463, 0.7471, 0.747],
+    th_p50: [1.0, 0.9986, 0.9958, 0.9899, 0.9776, 0.9526, 0.9047, 0.8317, 0.7519, 0.6871, 0.6481, 0.6331, 0.6363, 0.6511, 0.6726, 0.698, 0.725, 0.7518, 0.7788, 0.8052, 0.8315, 0.8563, 0.8807, 0.9016, 0.9192, 0.9341, 0.9464, 0.955, 0.9612],
+    rext_p50: [51.6, 63.4, 84.0, 108.1, 132.6, 151.8, 163.2, 177.1, 196.4, 220.4, 248.1, 278.3, 310.5, 344.0, 378.2, 413.5, 449.6, 486.2, 523.8, 561.1, 597.7, 633.4, 667.4, 700.0, 729.4, 756.9, 781.9, 805.0, 826.0],
+    bill_p50: [139.3, 152.4, 167.0, 183.0, 200.7, 219.8, 240.2, 261.0, 281.8, 302.1, 322.3, 343.0, 364.4, 386.7, 409.5, 433.1, 456.9, 480.5, 503.7, 526.2, 548.4, 569.5, 590.3, 610.3, 630.0, 649.4, 667.8, 685.7, 703.3]
+  }
+};
+
+let videoDemoBasePhi = null;
+let videoDemoBaseLastPhi = null;
+let videoDemoBaseRext = null;
+let videoDemoMeta = { view: STAGE_VIEW, nodes: [], plotBox: null, slider: null };
+
+function rectEdgePoint(node, tx, ty, pad = 2) {
+  const dx = tx - node.x;
+  const dy = ty - node.y;
+  if (Math.abs(dx) < 1e-4 && Math.abs(dy) < 1e-4) return { x: node.x, y: node.y };
+  const hw = node.w / 2 + pad;
+  const hh = node.h / 2 + pad;
+  const sx = Math.abs(dx) > 1e-4 ? hw / Math.abs(dx) : 1e9;
+  const sy = Math.abs(dy) > 1e-4 ? hh / Math.abs(dy) : 1e9;
+  const s = Math.min(sx, sy);
+  return { x: node.x + dx * s, y: node.y + dy * s };
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function renderVideoCld(viewKey) {
+  const svg = document.getElementById("sfdSvg");
+  svg.setAttribute("viewBox", "0 0 1920 1080");
+  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  const last = state.sim.hist[state.sim.hist.length - 1];
+  const FONT = '"Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif';
+  const NUM_FONT = '"Segoe UI", "DIN Alternate", "JetBrains Mono", Consolas, monospace';
+
+  let spec = null;
+  if (viewKey === "cld_us") {
+    spec = {
+      kickerX: 530,
+      kicker: "S04 · 纯物理对照链（仅保留物理电网约束）",
+      sub: "仅保留美国电网排队与表后自建物理约束 · 2032 单轨模拟读数",
+      nodes: [
+        { id: "n_grid", x: 675, y: 465, w: 290, h: 162, accent: "#F59E0B", title: "物理电网", val: `大电网 ${last.us_grid_gw.toFixed(1)} GW`, sub: "2025 起点 16.0 GW" },
+        { id: "n_queue", x: 1185, y: 270, w: 320, h: 162, accent: "#F87171", title: "并网约束", val: "排队 2.5–3.5 年", sub: "净新增上限 33–77 GW" },
+        { id: "n_btm", x: 1185, y: 690, w: 320, h: 162, accent: "#38BDF8", title: "表后自建电厂", val: `自建 ${last.us_btm_gw.toFixed(1)} GW`, sub: "年交付硬顶 ≤5 GW" },
+        { id: "n_comp", x: 1695, y: 465, w: 320, h: 176, accent: "#22C55E", title: "算力交付", val: `${last.us_eff_it_gw.toFixed(1)} IT·GW`, sub: "95.26% 先撞电网墙" }
+      ],
+      edges: [
+        { from: "n_grid", to: "n_queue", pol: "pos", bow: -24, w: 4.5, bdx: -4, bdy: -16 },
+        { from: "n_queue", to: "n_comp", pol: "neg", bow: -28, w: 5.0, bdx: 6, bdy: -16 },
+        { from: "n_queue", to: "n_btm", pol: "pos", bow: 0, w: 3.6, bdx: 0, bdy: 0 },
+        { from: "n_btm", to: "n_comp", pol: "pos", bow: 24, w: 3.6, bdx: 6, bdy: 16 }
+      ],
+      dividers: [],
+      headers: []
+    };
+  } else if (viewKey === "cld_cn") {
+    spec = {
+      kickerX: 110,
+      kicker: "S07 · 中国侧算力与能效追赶链",
+      sub: "充沛电力不构成短板；真正卡住有效算力与追赶速度的是 80 万颗 HBM 与芯片良率",
+      nodes: [
+        { id: "c_power", x: 305, y: 280, w: 370, h: 160, accent: "#22C55E", title: "充沛电力底座", val: `${last.cn_power_gw.toFixed(1)} GW`, sub: "并网 1.1 年 · 约 0.39 元/度" },
+        { id: "c_hbm", x: 305, y: 635, w: 400, h: 170, accent: "#F59E0B", title: "80万颗 HBM / 良率", val: "2027 严锁 0.80M", sub: "无 EUV 7nm 与 HBM 双约束" },
+        { id: "c_comp", x: 960, y: 455, w: 370, h: 170, accent: "#38BDF8", title: "中国有效算力", val: `${last.cn_eff_it_gw.toFixed(1)} IT·GW`, sub: "电力够用 · 受芯片短板锁定" },
+        { id: "c_eff", x: 960, y: 795, w: 390, h: 148, accent: "#22C55E", title: "良率与能效追赶", val: "2029 后加速爬坡", sub: "新卡迭代 + 开源算法优化" },
+        { id: "c_gap", x: 1615, y: 455, w: 370, h: 172, accent: "#F87171", title: "美/中算力倍差", val: "41–46× → 19–23×", sub: "2028 见顶，2032 收窄过半" }
+      ],
+      edges: [
+        { from: "c_power", to: "c_comp", pol: "pos", bow: -22, w: 4.0, bdx: 0, bdy: -16 },
+        { from: "c_hbm", to: "c_comp", pol: "pos", bow: 22, w: 5.0, bdx: 0, bdy: 16 },
+        { from: "c_eff", to: "c_comp", pol: "pos", bow: 0, w: 4.2, bdx: 0, bdy: 0 },
+        { from: "c_comp", to: "c_gap", pol: "neg", bow: -22, w: 5.0, bdx: 0, bdy: -18 },
+        { from: "c_eff", to: "c_gap", pol: "neg", bow: 28, w: 4.2, bdx: 10, bdy: 18 }
+      ],
+      dividers: [],
+      headers: []
+    };
+  } else if (viewKey === "cld_mirror_us") {
+    spec = {
+      kickerX: 110,
+      kicker: "S13 · 美国侧镜面局部链（先撞资本墙）",
+      sub: "慢电网并非第一道刹车；GPU 4.5 年硬折旧叠加回款缺口，触发美国资本急刹车",
+      nodes: [
+        { id: "mu_grid", x: 315, y: 280, w: 370, h: 158, accent: "#9FB3C8", title: "慢电网与并网排队", val: "2.5–3.5 年排队", sub: "退居次要背景约束", dim: 0.72 },
+        { id: "mu_dep", x: 315, y: 610, w: 370, h: 164, accent: "#F59E0B", title: "GPU 4.5 年硬折旧", val: "年折旧+运维 $7.9B/GW", sub: "远陡于 2000 暗光纤 20 年" },
+        { id: "mu_gap", x: 960, y: 445, w: 370, h: 168, accent: "#F87171", title: "商业回款缺口", val: "2032 Φ = 0.23", sub: "净营收 $305B ÷ 账单 $583B" },
+        { id: "mu_brake", x: 1605, y: 445, w: 370, h: 168, accent: "#F87171", title: "美国资本急刹车", val: "99.96% 先撞资本墙", sub: "油门跌破 72% 即触发停建" }
+      ],
+      edges: [
+        { from: "mu_grid", to: "mu_gap", pol: "pos", bow: -22, w: 3.4, bdx: 0, bdy: -16 },
+        { from: "mu_dep", to: "mu_gap", pol: "pos", bow: 22, w: 5.0, bdx: 0, bdy: 16 },
+        { from: "mu_gap", to: "mu_brake", pol: "pos", bow: 0, w: 5.0, bdx: 0, bdy: -12 },
+        { from: "mu_brake", to: "mu_dep", pol: "neg", ctrl: [1080, 895], w: 4.0, bdx: 0, bdy: 0 }
+      ],
+      dividers: [],
+      headers: []
+    };
+  } else if (viewKey === "cld_mirror_cn") {
+    spec = {
+      kickerX: 110,
+      kicker: "S13 · 中国侧镜面局部链（卡在芯片木桶）",
+      sub: "电力底座充沛低价；受 80 万颗 HBM 与良率约束被动限速，叠加 45% 政策托底缓冲",
+      nodes: [
+        { id: "mc_pow", x: 330, y: 280, w: 380, h: 158, accent: "#22C55E", title: "充沛低价电力", val: "并网仅 1.1 年", sub: "约 0.39 元/度 · 不构成短板" },
+        { id: "mc_hbm", x: 330, y: 610, w: 436, h: 166, accent: "#F59E0B", title: "80万颗 HBM 良率约束", val: "2027 年供 0.80M", sub: "物理卡住有效扩张上限" },
+        { id: "mc_speed", x: 980, y: 445, w: 370, h: 168, accent: "#38BDF8", title: "有效算力扩张速度", val: `${last.cn_eff_it_gw.toFixed(1)} IT·GW`, sub: "按芯片木桶短板被动限速" },
+        { id: "mc_debt", x: 1615, y: 445, w: 370, h: 168, accent: "#22C55E", title: "2027 债务断贷压力", val: "45% 政策托底缓冲", sub: "较纯商业急刹车更具韧性" }
+      ],
+      edges: [
+        { from: "mc_pow", to: "mc_speed", pol: "pos", bow: -22, w: 4.0, bdx: 0, bdy: -16 },
+        { from: "mc_hbm", to: "mc_speed", pol: "neg", bow: 22, w: 5.0, bdx: 0, bdy: 16 },
+        { from: "mc_speed", to: "mc_debt", pol: "pos", ctrl: [1298, 370], w: 4.0, bdx: 0, bdy: -8 },
+        { from: "mc_debt", to: "mc_speed", pol: "neg", ctrl: [1298, 620], w: 4.0, bdx: 0, bdy: 14 }
+      ],
+      dividers: [],
+      headers: []
+    };
+  } else {
+    // cld_mirror_merge / cld_mirror
+    spec = {
+      kickerX: 90,
+      kicker: "S13 · 双边镜面汇合：下半场拼谁先补齐短板",
+      sub: "美国盯资本回本与折旧周期，中国盯 HBM 与制程良率——两侧最终汇合到同一场耐力赛",
+      dividers: [{ x: 960, y1: 145, y2: 755 }],
+      headers: [
+        { x: 480, y: 170, text: "美国侧 · 资本与折旧约束", color: "#38BDF8" },
+        { x: 1440, y: 170, text: "中国侧 · HBM 与良率约束", color: "#F59E0B" }
+      ],
+      nodes: [
+        { id: "u_dep", x: 215, y: 275, w: 300, h: 156, accent: "#F59E0B", title: "GPU 硬折旧", val: "4.5 年寿命", sub: "年化成本刚性抬升" },
+        { id: "u_gap", x: 745, y: 275, w: 300, h: 156, accent: "#F87171", title: "回款缺口", val: "2032 Φ = 0.23", sub: "快钱封顶 · 慢钱未熟" },
+        { id: "u_brake", x: 480, y: 610, w: 340, h: 156, accent: "#F87171", title: "美国资本刹车", val: "99.96% 先撞资本墙", sub: "抽贷期 29% 摸不到电墙" },
+        { id: "c_power", x: 1175, y: 275, w: 300, h: 156, accent: "#22C55E", title: "充沛电力", val: "并网 1.1 年", sub: "约 0.39 元/度" },
+        { id: "c_hbm", x: 1705, y: 275, w: 300, h: 156, accent: "#F59E0B", title: "HBM 良率瓶颈", val: "2027 · 80 万颗", sub: "芯片短板硬锁上限" },
+        { id: "c_comp", x: 1440, y: 610, w: 340, h: 156, accent: "#38BDF8", title: "中国有效算力", val: `${last.cn_eff_it_gw.toFixed(1)} IT·GW`, sub: "45% 政策托底缓冲" },
+        { id: "m_next", x: 960, y: 855, w: 500, h: 118, accent: "#FFFFFF", title: "下一代 AI 基础设施胜负", val: "谁先补齐短板，谁赢得下半场", sub: "" }
+      ],
+      edges: [
+        { from: "u_dep", to: "u_gap", pol: "pos", bow: 0, w: 4.5, bdx: 0, bdy: 0 },
+        { from: "u_gap", to: "u_brake", pol: "pos", ctrl: [730, 480], w: 4.5, bdx: 2, bdy: -16 },
+        { from: "u_brake", to: "u_dep", pol: "neg", ctrl: [230, 480], w: 4.0, bdx: -2, bdy: 16 },
+        { from: "c_power", to: "c_comp", pol: "pos", ctrl: [1190, 480], w: 4.0, bdx: -2, bdy: -16 },
+        { from: "c_hbm", to: "c_comp", pol: "neg", ctrl: [1690, 480], w: 4.5, bdx: 2, bdy: -16 },
+        { from: "u_brake", to: "m_next", pol: "neg", ctrl: [645, 760], w: 4.6, bdx: -12, bdy: -10 },
+        { from: "c_comp", to: "m_next", pol: "pos", ctrl: [1275, 760], w: 4.6, bdx: 12, bdy: -10 }
+      ]
+    };
+  }
+
+  const nodeMap = Object.fromEntries(spec.nodes.map(n => [n.id, n]));
+  svg.innerHTML = "";
+
+  // Arrowhead markers (crisp fixed userSpaceOnUse darts)
+  const defs = svgEl("defs");
+  [
+    { id: "v-arr-pos", color: "#F87171" },
+    { id: "v-arr-neg", color: "#22C55E" }
+  ].forEach(mk => {
+    const marker = svgEl("marker", {
+      id: mk.id,
+      viewBox: "0 0 22 20",
+      refX: "19",
+      refY: "10",
+      markerWidth: "22",
+      markerHeight: "20",
+      markerUnits: "userSpaceOnUse",
+      orient: "auto"
+    });
+    marker.appendChild(svgEl("path", { d: "M 0 1 L 20 10 L 0 19 L 4.5 10 Z", fill: mk.color }));
+    defs.appendChild(marker);
+  });
+  svg.appendChild(defs);
+
+  // Background rect (guarantees pure #051C2C even inside SVG frame)
+  svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 1920, height: 1080, fill: "#051C2C" }));
+
+  // Subtle mirror dividers
+  spec.dividers.forEach(dv => {
+    svg.appendChild(svgEl("line", {
+      x1: dv.x, y1: dv.y1, x2: dv.x, y2: dv.y2,
+      stroke: "rgba(255,255,255,0.28)", "stroke-width": 2, "stroke-dasharray": "10 8"
+    }));
+  });
+
+  // Side headers
+  spec.headers.forEach(hd => {
+    const t = svgEl("text", {
+      x: hd.x, y: hd.y, "text-anchor": "middle",
+      fill: hd.color, "font-size": 28, "font-weight": 800, "font-family": FONT
+    });
+    t.textContent = hd.text;
+    svg.appendChild(t);
+  });
+
+  // Kicker & subtitle
+  const kicker = svgEl("text", {
+    x: spec.kickerX, y: 78, fill: "#FFFFFF",
+    "font-size": 34, "font-weight": 900, "font-family": FONT
+  });
+  kicker.textContent = spec.kicker;
+  svg.appendChild(kicker);
+
+  const subTxt = svgEl("text", {
+    x: spec.kickerX, y: 118, fill: "#9FB3C8",
+    "font-size": 23, "font-weight": 600, "font-family": FONT
+  });
+  subTxt.textContent = spec.sub;
+  svg.appendChild(subTxt);
+
+  // Top-right explicit Chinese legend bar
+  const legG = svgEl("g", { transform: "translate(1418, 42)" });
+  legG.appendChild(svgEl("rect", {
+    x: 0, y: 0, width: 448, height: 54, rx: 12,
+    fill: "#0B253A", stroke: "rgba(255,255,255,0.22)", "stroke-width": 1.8
+  }));
+  const legPos = svgEl("text", { x: 26, y: 35, fill: "#F87171", "font-size": 23, "font-weight": 800, "font-family": FONT });
+  legPos.textContent = "+ 正相关";
+  const legSep1 = svgEl("text", { x: 138, y: 35, fill: "rgba(255,255,255,0.25)", "font-size": 22, "font-family": FONT });
+  legSep1.textContent = "|";
+  const legNeg = svgEl("text", { x: 164, y: 35, fill: "#22C55E", "font-size": 23, "font-weight": 800, "font-family": FONT });
+  legNeg.textContent = "- 负相关";
+  const legSep2 = svgEl("text", { x: 274, y: 35, fill: "rgba(255,255,255,0.25)", "font-size": 22, "font-family": FONT });
+  legSep2.textContent = "|";
+  const legArr = svgEl("text", { x: 298, y: 35, fill: "#CBD5E1", "font-size": 23, "font-weight": 700, "font-family": FONT });
+  legArr.textContent = "▶ 因果方向";
+  legG.appendChild(legPos); legG.appendChild(legSep1); legG.appendChild(legNeg); legG.appendChild(legSep2); legG.appendChild(legArr);
+  svg.appendChild(legG);
+
+  // Compute edges first so paths sit beneath badges and arrowheads cleanly touch card borders
+  const edgeGeoms = spec.edges.map(e => {
+    const a = nodeMap[e.from];
+    const b = nodeMap[e.to];
+    let cx, cy;
+    if (e.ctrl) {
+      cx = e.ctrl[0];
+      cy = e.ctrl[1];
+    } else {
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      cx = mx + nx * (e.bow || 0);
+      cy = my + ny * (e.bow || 0);
+    }
+    const p1 = rectEdgePoint(a, cx, cy, 2);
+    const p2 = rectEdgePoint(b, cx, cy, 6);
+    const lx = 0.25 * p1.x + 0.5 * cx + 0.25 * p2.x + (e.bdx || 0);
+    const ly = 0.25 * p1.y + 0.5 * cy + 0.25 * p2.y + (e.bdy || 0);
+    return { e, p1, p2, cx, cy, lx, ly };
+  });
+
+  // Layer 1: Directional curved paths
+  const gEdges = svgEl("g");
+  edgeGeoms.forEach(({ e, p1, p2, cx, cy }) => {
+    const col = e.pol === "pos" ? "#F87171" : "#22C55E";
+    const mk = e.pol === "pos" ? "url(#v-arr-pos)" : "url(#v-arr-neg)";
+    gEdges.appendChild(svgEl("path", {
+      d: `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`,
+      fill: "none",
+      stroke: col,
+      "stroke-width": String(e.w || 4.4),
+      "stroke-linecap": "round",
+      "marker-end": mk
+    }));
+  });
+  svg.appendChild(gEdges);
+
+  // Layer 2: Rounded-rectangle cards (ZERO circles or ellipses!)
+  const gNodes = svgEl("g");
+  spec.nodes.forEach(n => {
+    const op = n.dim != null ? n.dim : 1;
+    const x0 = -n.w / 2;
+    const y0 = -n.h / 2;
+    const g = svgEl("g", { transform: `translate(${n.x}, ${n.y})`, opacity: String(op) });
+    // Soft crisp card shadow via offset rounded rect
+    g.appendChild(svgEl("rect", {
+      x: x0 + 4, y: y0 + 6, width: n.w, height: n.h, rx: 14, ry: 14,
+      fill: "rgba(0,0,0,0.34)"
+    }));
+    g.appendChild(svgEl("rect", {
+      x: x0, y: y0, width: n.w, height: n.h, rx: 14, ry: 14,
+      fill: "#0B253A", stroke: n.accent, "stroke-width": "2.8"
+    }));
+    // Left vertical accent bar
+    g.appendChild(svgEl("rect", {
+      x: x0 + 2, y: y0 + 12, width: 8, height: n.h - 24, rx: 4, ry: 4,
+      fill: n.accent
+    }));
+
+    const hasSub = Boolean(n.sub);
+    const tTitle = svgEl("text", {
+      x: 6, y: hasSub ? y0 + 50 : y0 + 52,
+      "text-anchor": "middle", fill: "#FFFFFF",
+      "font-size": n.w >= 460 ? 35 : 32, "font-weight": 900, "font-family": FONT
+    });
+    tTitle.textContent = n.title;
+    g.appendChild(tTitle);
+
+    const tVal = svgEl("text", {
+      x: 6, y: hasSub ? y0 + 98 : y0 + 98,
+      "text-anchor": "middle", fill: n.accent === "#FFFFFF" ? "#F59E0B" : n.accent,
+      "font-size": n.w >= 460 ? 29 : 27, "font-weight": 800, "font-family": NUM_FONT
+    });
+    tVal.textContent = n.val;
+    g.appendChild(tVal);
+
+    if (hasSub) {
+      const tSub = svgEl("text", {
+        x: 6, y: y0 + n.h - 24,
+        "text-anchor": "middle", fill: "#9FB3C8",
+        "font-size": 21, "font-weight": 600, "font-family": FONT
+      });
+      tSub.textContent = n.sub;
+      g.appendChild(tSub);
+    }
+    gNodes.appendChild(g);
+  });
+  svg.appendChild(gNodes);
+
+  // Layer 3: Explicit Chinese polarity pill badges on top of everything
+  const gBadges = svgEl("g");
+  edgeGeoms.forEach(({ e, lx, ly }) => {
+    const isPos = e.pol === "pos";
+    const col = isPos ? "#F87171" : "#22C55E";
+    const bg = isPos ? "#2A1219" : "#082419";
+    const bw = 138;
+    const bh = 44;
+    const bgRect = svgEl("rect", {
+      x: (lx - bw / 2).toFixed(1),
+      y: (ly - bh / 2).toFixed(1),
+      width: bw, height: bh, rx: 10, ry: 10,
+      fill: bg, stroke: col, "stroke-width": "2.4"
+    });
+    const txt = svgEl("text", {
+      x: lx.toFixed(1),
+      y: (ly + 9).toFixed(1),
+      "text-anchor": "middle",
+      fill: col,
+      "font-size": 25,
+      "font-weight": 900,
+      "font-family": FONT
+    });
+    txt.textContent = isPos ? "+ 正相关" : "- 负相关";
+    gBadges.appendChild(bgRect);
+    gBadges.appendChild(txt);
+  });
+  svg.appendChild(gBadges);
+
+  videoDemoMeta = {
+    view: viewKey,
+    exp: state.exp,
+    nodeCount: spec.nodes.length,
+    edgeCount: spec.edges.length,
+    nodes: spec.nodes.map(n => ({ id: n.id, title: n.title, x: n.x, y: n.y, w: n.w, h: n.h })),
+    leftSafeZone: viewKey === "cld_us" ? { x: 0, y: 0, w: 480, h: 1080 } : null,
+    subtitleSafeY: 930
+  };
+  window.__VIDEO_STAGE_META__ = videoDemoMeta;
+}
+
+function drawVideoChart() {
+  const canvas = document.getElementById("mainChart");
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  const W = rect.width;
+  const H = rect.height;
+  const FONT = '"Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif';
+  const NUM = '"Segoe UI", "DIN Alternate", "JetBrains Mono", Consolas, monospace';
+
+  if (STAGE_VIEW === "curve_base" || STAGE_VIEW === "curve_breakout") {
+    ctx.fillStyle = "#051C2C";
+    ctx.fillRect(0, 0, W, H);
+
+    const pad = { l: 190, r: 210, t: 225, b: 230 };
+    const pw = W - pad.l - pad.r;
+    const ph = H - pad.t - pad.b;
+    const yMax = 1.20;
+    const xOf = t => pad.l + ((t - 2025.0) / 7.0) * pw;
+    const yOf = v => pad.t + ph - (v / yMax) * ph;
+
+    // Header
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `900 40px ${FONT}`;
+    if (STAGE_VIEW === "curve_base") {
+      ctx.fillText("S11 · 现实剧本（D组）：2025–2032 自造血比率 Φ 走势", 96, 86);
+      ctx.fillStyle = "#9FB3C8";
+      ctx.font = `600 24px ${FONT}`;
+      ctx.fillText("10,000 次 CRN 配对蒙特卡洛中位数与 P10–P90 区间带 · 含降本内卷 + 剥离内循环 + 双速实体漏斗", 96, 128);
+    } else {
+      ctx.fillText("S12 · 双波突围剧本（F组）：深实体落地压进 3 年", 96, 86);
+      ctx.fillStyle = "#9FB3C8";
+      ctx.font = `600 24px ${FONT}`;
+      ctx.fillText("10,000 次反事实压测（87.12% 走出 2000 式先爆后起双波）· 对比现实剧本 D 组", 96, 128);
+    }
+
+    // Subtle plot background
+    drawRoundedRect(ctx, pad.l, pad.t, pw, ph, 12);
+    ctx.fillStyle = "rgba(11, 37, 58, 0.55)";
+    ctx.fill();
+
+    // Grid lines (Y)
+    const yTicks = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2];
+    yTicks.forEach(v => {
+      const y = yOf(v);
+      ctx.strokeStyle = v === 0 ? "rgba(255,255,255,0.34)" : "rgba(255,255,255,0.10)";
+      ctx.lineWidth = v === 0 ? 2 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, y);
+      ctx.lineTo(pad.l + pw, y);
+      ctx.stroke();
+
+      ctx.fillStyle = "#CBD5E1";
+      ctx.font = `700 28px ${NUM}`;
+      ctx.textAlign = "right";
+      ctx.fillText(v.toFixed(1), pad.l - 22, y + 10);
+    });
+
+    // Right Y-axis ticks (Throttle %)
+    [0, 25, 50, 75, 100].forEach(pct => {
+      const y = yOf((pct / 100) * 1.0);
+      ctx.fillStyle = "#9FB3C8";
+      ctx.font = `700 25px ${NUM}`;
+      ctx.textAlign = "left";
+      ctx.fillText(`${pct}%`, pad.l + pw + 22, y + 9);
+    });
+
+    // X grid & year labels
+    for (let yr = 2025; yr <= 2032; yr++) {
+      const x = xOf(yr);
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, pad.t);
+      ctx.lineTo(x, pad.t + ph);
+      ctx.stroke();
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `800 28px ${NUM}`;
+      ctx.textAlign = "center";
+      ctx.fillText(String(yr), x, pad.t + ph + 46);
+    }
+
+    // Axis Unit Titles
+    ctx.save();
+    ctx.translate(64, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = `800 26px ${FONT}`;
+    ctx.fillText("自造血比率 Φ（净营收×0.45 ÷ 总账单）", 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(W - 56, pad.t + ph / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#9FB3C8";
+    ctx.font = `800 26px ${FONT}`;
+    ctx.fillText("美国资本油门开度（%）", 0, 0);
+    ctx.restore();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = `800 26px ${FONT}`;
+    ctx.fillText("年份（2025–2032）", pad.l + pw / 2, pad.t + ph + 94);
+
+    // Reference lines: Singularity 1.00 & Brake 0.62
+    const ySing = yOf(1.0);
+    ctx.save();
+    ctx.setLineDash([12, 8]);
+    ctx.strokeStyle = "rgba(34, 197, 94, 0.72)";
+    ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.moveTo(pad.l, ySing); ctx.lineTo(pad.l + pw, ySing); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#86EFAC";
+    ctx.font = `800 24px ${FONT}`;
+    ctx.textAlign = "left";
+    ctx.fillText(STAGE_VIEW === "curve_breakout" ? "Φ = 1.00 奇点线" : "Φ = 1.00 经济奇点线（完全自造血）", pad.l + 18, ySing - 14);
+
+    const yBrake = yOf(0.62);
+    ctx.save();
+    ctx.setLineDash([10, 8]);
+    ctx.strokeStyle = "rgba(248, 113, 113, 0.72)";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(pad.l, yBrake); ctx.lineTo(pad.l + pw, yBrake); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#FCA5A5";
+    ctx.font = `800 24px ${FONT}`;
+    ctx.textAlign = "left";
+    ctx.fillText("Φ = 0.62 资本刹车警戒线", pad.l + 18, yBrake - 12);
+
+    const drawSeries = (ts, ys, color, lw, dash = []) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      ts.forEach((t, i) => {
+        const x = xOf(t), y = yOf(ys[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawBand = (ts, lo, hi, fill) => {
+      ctx.beginPath();
+      ts.forEach((t, i) => {
+        const x = xOf(t), y = yOf(hi[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      for (let i = ts.length - 1; i >= 0; i--) {
+        ctx.lineTo(xOf(ts[i]), yOf(lo[i]));
+      }
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+    };
+
+    if (STAGE_VIEW === "curve_base") {
+      const D = VIDEO_CRN_MC.D;
+      // Vertical 2027 capital wall hit marker
+      const xWall = xOf(2026.94);
+      ctx.save();
+      ctx.setLineDash([7, 7]);
+      ctx.strokeStyle = "rgba(248, 113, 113, 0.72)";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(xWall, pad.t); ctx.lineTo(xWall, pad.t + ph); ctx.stroke();
+      ctx.restore();
+      drawRoundedRect(ctx, xWall - 118, pad.t + 16, 236, 44, 10);
+      ctx.fillStyle = "#2A1219"; ctx.fill();
+      ctx.strokeStyle = "#F87171"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "#FCA5A5"; ctx.font = `800 22px ${FONT}`; ctx.textAlign = "center";
+      ctx.fillText("2027 撞上资本墙", xWall, pad.t + 46);
+
+      // P10-P90 band + throttle dashed + hero Phi median
+      drawBand(D.t, D.phi_p10, D.phi_p90, "rgba(248, 113, 113, 0.22)");
+      drawSeries(D.t, D.th_p50, "rgba(245, 158, 11, 0.72)", 3.5, [10, 7]);
+      drawSeries(D.t, D.phi_p50, "#F87171", 6.5);
+
+      // End dot
+      const ex = xOf(2032), ey = yOf(0.231);
+      ctx.beginPath(); ctx.arc(ex, ey, 10, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF"; ctx.fill();
+      ctx.strokeStyle = "#F87171"; ctx.lineWidth = 4; ctx.stroke();
+
+      // Hero Callout Card (right-middle, generous inner padding, zero overflow)
+      const cx = pad.l + pw - 555, cy = yOf(0.76);
+      drawRoundedRect(ctx, cx, cy, 525, 174, 16);
+      ctx.fillStyle = "rgba(11, 37, 58, 0.96)"; ctx.fill();
+      ctx.strokeStyle = "#F87171"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#FCA5A5"; ctx.font = `800 23px ${FONT}`;
+      ctx.fillText("2032 自造血比率 Φ（中位数）", cx + 28, cy + 44);
+      ctx.fillStyle = "#F87171"; ctx.font = `900 58px ${NUM}`;
+      ctx.fillText("0.23", cx + 28, cy + 112);
+      ctx.fillStyle = "#CBD5E1"; ctx.font = `700 22px ${FONT}`;
+      ctx.fillText("P10–P90：0.18–0.32", cx + 190, cy + 90);
+      ctx.fillText("净营收 $305B ÷ 账单 $583B", cx + 190, cy + 122);
+      ctx.fillStyle = "#9FB3C8"; ctx.font = `700 21px ${FONT}`;
+      ctx.fillText("99.96% 平行宇宙先撞资本刹车墙", cx + 28, cy + 154);
+
+      // Leader arrow from callout to 2032 endpoint
+      ctx.strokeStyle = "rgba(248,113,113,0.75)";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(cx + 455, cy + 174);
+      ctx.quadraticCurveTo(ex - 12, ey - 90, ex - 4, ey - 14);
+      ctx.stroke();
+
+      // Legend strip top-right
+      const legY = 166;
+      const items = [
+        { c: "#F87171", label: "自造血比率 Φ（左轴）", solid: true },
+        { c: "rgba(248,113,113,0.45)", label: "P10–P90 区间", box: true },
+        { c: "#F59E0B", label: "美国资本油门（右轴）", solid: false }
+      ];
+      let lx = 96;
+      items.forEach(it => {
+        if (it.box) {
+          ctx.fillStyle = it.c; ctx.fillRect(lx, legY - 14, 34, 18);
+        } else {
+          ctx.save(); ctx.strokeStyle = it.c; ctx.lineWidth = 5;
+          if (!it.solid) ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.moveTo(lx, legY - 5); ctx.lineTo(lx + 36, legY - 5); ctx.stroke();
+          ctx.restore();
+        }
+        ctx.fillStyle = "#E2E8F0"; ctx.font = `700 23px ${FONT}`; ctx.textAlign = "left";
+        ctx.fillText(it.label, lx + 46, legY + 2);
+        lx += ctx.measureText(it.label).width + 88;
+      });
+    } else {
+      const F = VIDEO_CRN_MC.F;
+      const D = VIDEO_CRN_MC.D;
+      // Ghost D baseline for dramatic contrast
+      drawSeries(D.t, D.phi_p50, "rgba(248, 113, 113, 0.62)", 3.4, [10, 8]);
+      ctx.fillStyle = "#FCA5A5"; ctx.font = `800 22px ${FONT}`; ctx.textAlign = "right";
+      ctx.fillText("现实剧本 D 基准：0.23", xOf(2031.85), yOf(0.08));
+
+      // F P10-P90 band + Phi curve + amber Throttle wave
+      drawBand(F.t, F.phi_p10, F.phi_p90, "rgba(56, 189, 248, 0.22)");
+      drawSeries(F.t, F.th_p50, "#F59E0B", 5.2);
+      drawSeries(F.t, F.phi_p50, "#38BDF8", 6.5);
+
+      // Inflection dots
+      const tx1 = xOf(2027.75), ty1 = yOf(0.6331);
+      ctx.beginPath(); ctx.arc(tx1, ty1, 10, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF"; ctx.fill(); ctx.strokeStyle = "#F59E0B"; ctx.lineWidth = 4; ctx.stroke();
+
+      const tx2 = xOf(2032), ty2 = yOf(0.6049);
+      ctx.beginPath(); ctx.arc(tx2, ty2, 10, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF"; ctx.fill(); ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 4; ctx.stroke();
+
+      // Callout ①: 先挤泡沫（2027–2028）
+      const c1x = xOf(2026.85), c1y = pad.t + 16;
+      drawRoundedRect(ctx, c1x, c1y, 380, 114, 14);
+      ctx.fillStyle = "rgba(11, 37, 58, 0.96)"; ctx.fill();
+      ctx.strokeStyle = "#F59E0B"; ctx.lineWidth = 2.8; ctx.stroke();
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#FCD34D"; ctx.font = `900 26px ${FONT}`;
+      ctx.fillText("① 先挤泡沫（2027–2028）", c1x + 22, c1y + 44);
+      ctx.fillStyle = "#E2E8F0"; ctx.font = `700 22px ${FONT}`;
+      ctx.fillText("资本油门探底 63% · 短期出清", c1x + 22, c1y + 84);
+      ctx.strokeStyle = "#F59E0B"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(tx1, c1y + 114); ctx.lineTo(tx1, ty1 - 16); ctx.stroke();
+
+      // Callout ②: 再起飞（2029–2032）
+      const c2x = xOf(2028.95), c2y = yOf(0.465);
+      drawRoundedRect(ctx, c2x, c2y, 445, 134, 14);
+      ctx.fillStyle = "rgba(11, 37, 58, 0.96)"; ctx.fill();
+      ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 2.8; ctx.stroke();
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#7DD3FC"; ctx.font = `900 26px ${FONT}`;
+      ctx.fillText("② 再起飞（2029–2032）", c2x + 22, c2y + 44);
+      ctx.fillStyle = "#FFFFFF"; ctx.font = `800 23px ${NUM}`;
+      ctx.fillText("Φ → 0.604（蒙特卡洛中位数）", c2x + 22, c2y + 82);
+      ctx.fillStyle = "#CBD5E1"; ctx.font = `700 21px ${FONT}`;
+      ctx.fillText("净营收 $826B · 87.12% 走出双波", c2x + 22, c2y + 114);
+      ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(c2x + 390, c2y); ctx.lineTo(tx2 - 8, ty2 + 16); ctx.stroke();
+
+      // Top-left hero badge
+      const legY = 166;
+      const items = [
+        { c: "#38BDF8", label: "深实体 3 年 Φ（左轴）", solid: true },
+        { c: "#F59E0B", label: "美国资本油门（右轴）", solid: true },
+        { c: "rgba(248,113,113,0.75)", label: "现实剧本 D 基准", solid: false }
+      ];
+      let lx = 96;
+      items.forEach(it => {
+        ctx.save(); ctx.strokeStyle = it.c; ctx.lineWidth = 5;
+        if (!it.solid) ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.moveTo(lx, legY - 5); ctx.lineTo(lx + 36, legY - 5); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = "#E2E8F0"; ctx.font = `700 23px ${FONT}`; ctx.textAlign = "left";
+        ctx.fillText(it.label, lx + 46, legY + 2);
+        lx += ctx.measureText(it.label).width + 88;
+      });
+    }
+
+    videoDemoMeta = {
+      view: STAGE_VIEW,
+      exp: state.exp,
+      plotBox: { x: pad.l, y: pad.t, w: pw, h: ph },
+      subtitleSafeY: 930
+    };
+    window.__VIDEO_STAGE_META__ = videoDemoMeta;
+    return;
+  }
+
+  // ---- Interactive Demo View (S14 right canvas, live state.sim.hist) ----
+  ctx.fillStyle = "#0B253A";
+  ctx.fillRect(0, 0, W, H);
+
+  const pad = { l: 96, r: 108, t: 146, b: 84 };
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+  const hist = state.sim.hist;
+  const last = hist[hist.length - 1];
+  const yMaxPhi = 1.15;
+  const yMaxBill = 1000;
+  const xOf = t => pad.l + ((t - 2025.0) / 7.0) * pw;
+  const yPhi = v => pad.t + ph - Math.min(1, Math.max(0, v / yMaxPhi)) * ph;
+  const yBill = v => pad.t + ph - Math.min(1, Math.max(0, v / yMaxBill)) * ph;
+
+  // Header inside chart
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = `900 30px ${FONT}`;
+  ctx.fillText(`实时仿真曲线（τ_deep = ${state.params.tau_deep_yr.toFixed(1)} 年）`, 28, 44);
+  ctx.fillStyle = "#9FB3C8";
+  ctx.font = `700 22px ${FONT}`;
+  ctx.fillText(`2032 单轨 Φ = ${last.phi.toFixed(2)}（对比 6.0 年基准 ${videoDemoBaseLastPhi != null ? videoDemoBaseLastPhi.toFixed(2) : "—"}）· 净营收 $${last.r_ext_b.toFixed(0)}B`, 28, 80);
+
+  // Subtle inner grid bg
+  drawRoundedRect(ctx, pad.l, pad.t, pw, ph, 10);
+  ctx.fillStyle = "rgba(5, 28, 44, 0.72)";
+  ctx.fill();
+
+  // Horizontal grid + Y ticks
+  [0.0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
+    const y = yPhi(v);
+    ctx.strokeStyle = v === 0 ? "rgba(255,255,255,0.34)" : "rgba(255,255,255,0.10)";
+    ctx.lineWidth = v === 0 ? 2 : 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+
+    ctx.fillStyle = "#CBD5E1"; ctx.font = `700 24px ${NUM}`; ctx.textAlign = "right";
+    ctx.fillText(v.toFixed(2), pad.l - 14, y + 8);
+  });
+
+  // Right Y-axis ticks ($B)
+  [0, 250, 500, 750, 1000].forEach(v => {
+    const y = yBill(v);
+    ctx.fillStyle = "#FCD34D"; ctx.font = `700 22px ${NUM}`; ctx.textAlign = "left";
+    ctx.fillText(`$${v}B`, pad.l + pw + 12, y + 8);
+  });
+
+  // X ticks
+  for (let yr = 2025; yr <= 2032; yr++) {
+    const x = xOf(yr);
+    ctx.strokeStyle = "rgba(255,255,255,0.07)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = "#FFFFFF"; ctx.font = `800 25px ${NUM}`; ctx.textAlign = "center";
+    ctx.fillText(String(yr), x, pad.t + ph + 38);
+  }
+  ctx.fillStyle = "#9FB3C8"; ctx.font = `700 22px ${FONT}`; ctx.textAlign = "center";
+  ctx.fillText("年份（2025–2032）", pad.l + pw / 2, pad.t + ph + 72);
+
+  // Reference lines
+  const ySing = yPhi(1.0);
+  ctx.save(); ctx.setLineDash([10, 8]); ctx.strokeStyle = "rgba(34,197,94,0.65)"; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(pad.l, ySing); ctx.lineTo(pad.l + pw, ySing); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = "#86EFAC"; ctx.font = `800 21px ${FONT}`; ctx.textAlign = "left";
+  ctx.fillText("Φ = 1.00 奇点线", pad.l + 14, ySing - 10);
+
+  const yBrake = yPhi(0.62);
+  ctx.save(); ctx.setLineDash([8, 8]); ctx.strokeStyle = "rgba(248,113,113,0.62)"; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(pad.l, yBrake); ctx.lineTo(pad.l + pw, yBrake); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = "#FCA5A5"; ctx.font = `800 21px ${FONT}`; ctx.textAlign = "left";
+  ctx.fillText("Φ = 0.62 刹车线", pad.l + 14, yBrake + 26);
+
+  // Uplift fill between tau=6.0 ghost baseline and live Phi
+  if (videoDemoBasePhi && videoDemoBasePhi.length === hist.length) {
+    ctx.beginPath();
+    hist.forEach((d, i) => {
+      const x = xOf(d.t), y = yPhi(d.phi);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    for (let i = hist.length - 1; i >= 0; i--) {
+      ctx.lineTo(xOf(hist[i].t), yPhi(videoDemoBasePhi[i]));
+    }
+    ctx.closePath();
+    ctx.fillStyle = "rgba(34, 197, 94, 0.24)";
+    ctx.fill();
+
+    // Dotted tau=6.0 baseline curve
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.lineWidth = 2.8;
+    ctx.setLineDash([8, 7]);
+    ctx.beginPath();
+    hist.forEach((d, i) => {
+      const x = xOf(d.t), y = yPhi(videoDemoBasePhi[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Annual Bill dashed line (right axis)
+  ctx.save();
+  ctx.strokeStyle = "rgba(159, 179, 200, 0.70)";
+  ctx.lineWidth = 2.8;
+  ctx.setLineDash([8, 6]);
+  ctx.beginPath();
+  hist.forEach((d, i) => {
+    const x = xOf(d.t), y = yBill(d.total_bill_b);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.restore();
+
+  // External Net Revenue solid line (right axis)
+  ctx.save();
+  ctx.strokeStyle = "#F59E0B";
+  ctx.lineWidth = 4.2;
+  ctx.beginPath();
+  hist.forEach((d, i) => {
+    const x = xOf(d.t), y = yBill(d.r_ext_b);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.restore();
+
+  // Primary live Phi curve (left axis)
+  ctx.save();
+  ctx.strokeStyle = "#38BDF8";
+  ctx.lineWidth = 6.0;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  hist.forEach((d, i) => {
+    const x = xOf(d.t), y = yPhi(d.phi);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.restore();
+
+  // Live endpoints
+  const ex = xOf(2032);
+  const eyPhi = yPhi(last.phi);
+  ctx.beginPath(); ctx.arc(ex, eyPhi, 9, 0, Math.PI * 2);
+  ctx.fillStyle = "#FFFFFF"; ctx.fill(); ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 4; ctx.stroke();
+
+  const eyRev = yBill(last.r_ext_b);
+  ctx.beginPath(); ctx.arc(ex, eyRev, 8, 0, Math.PI * 2);
+  ctx.fillStyle = "#FFFFFF"; ctx.fill(); ctx.strokeStyle = "#F59E0B"; ctx.lineWidth = 3.5; ctx.stroke();
+
+  // Crisp non-overlapping endpoint pills inside plot near right edge
+  drawRoundedRect(ctx, ex - 188, eyPhi + 18, 178, 46, 10);
+  ctx.fillStyle = "rgba(5, 28, 44, 0.94)"; ctx.fill();
+  ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 2.4; ctx.stroke();
+  ctx.fillStyle = "#7DD3FC"; ctx.font = `900 26px ${NUM}`; ctx.textAlign = "center";
+  ctx.fillText(`Φ = ${last.phi.toFixed(2)}`, ex - 99, eyPhi + 50);
+
+  drawRoundedRect(ctx, ex - 196, Math.max(pad.t + 14, eyRev - 62), 186, 44, 10);
+  ctx.fillStyle = "rgba(5, 28, 44, 0.94)"; ctx.fill();
+  ctx.strokeStyle = "#F59E0B"; ctx.lineWidth = 2.4; ctx.stroke();
+  ctx.fillStyle = "#FCD34D"; ctx.font = `900 24px ${NUM}`; ctx.textAlign = "center";
+  ctx.fillText(`$${last.r_ext_b.toFixed(0)}B/年`, ex - 103, Math.max(pad.t + 14, eyRev - 62) + 30);
+
+  // Compact legend strip cleanly above the plot box (zero curve overlap!)
+  const lItems = [
+    { c: "#38BDF8", t: "实时 Φ（左轴）" },
+    { c: "rgba(255,255,255,0.65)", t: "6.0年基准", dash: true },
+    { c: "#F59E0B", t: "净营收 $B（右轴）" },
+    { c: "#9FB3C8", t: "总账单 $B", dash: true }
+  ];
+  let lx = pad.l;
+  const ly = 122;
+  lItems.forEach(it => {
+    ctx.save(); ctx.strokeStyle = it.c; ctx.lineWidth = 4;
+    if (it.dash) ctx.setLineDash([7, 5]);
+    ctx.beginPath(); ctx.moveTo(lx, ly - 6); ctx.lineTo(lx + 28, ly - 6); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#E2E8F0"; ctx.font = `700 20px ${FONT}`; ctx.textAlign = "left";
+    ctx.fillText(it.t, lx + 36, ly + 1);
+    lx += ctx.measureText(it.t).width + 64;
+  });
+
+  const cRect = canvas.getBoundingClientRect();
+  const sEl = document.getElementById("sli_tau_deep_yr");
+  const sRect = sEl ? sEl.getBoundingClientRect() : null;
+  videoDemoMeta = {
+    view: "demo",
+    exp: state.exp,
+    tau: state.params.tau_deep_yr,
+    lastPhi: +last.phi.toFixed(4),
+    baseLastPhi: videoDemoBaseLastPhi != null ? +videoDemoBaseLastPhi.toFixed(4) : null,
+    lastRextB: +last.r_ext_b.toFixed(1),
+    lastBillB: +last.total_bill_b.toFixed(1),
+    doubleWave: state.sim.double_wave,
+    plotBox: {
+      x: +(cRect.left + pad.l).toFixed(2),
+      y: +(cRect.top + pad.t).toFixed(2),
+      w: +pw.toFixed(2),
+      h: +ph.toFixed(2)
+    },
+    slider: sRect ? {
+      x: +sRect.left.toFixed(2),
+      y: +sRect.top.toFixed(2),
+      w: +sRect.width.toFixed(2),
+      h: +sRect.height.toFixed(2),
+      min: +sEl.min,
+      max: +sEl.max,
+      step: +sEl.step,
+      value: +sEl.value
+    } : null,
+    subtitleSafeY: 988
+  };
+  window.__VIDEO_STAGE_META__ = videoDemoMeta;
+}
+
+function updateVideoDemoUI() {
+  if (!STAGE_VIDEO || STAGE_VIEW !== "demo" || !state.sim) return;
+  const last = state.sim.hist[state.sim.hist.length - 1];
+  const dPhi = videoDemoBaseLastPhi != null ? (last.phi - videoDemoBaseLastPhi) : 0;
+  const kpiPhi = document.getElementById("vdKpiPhi");
+  const kpiRev = document.getElementById("vdKpiRev");
+  if (kpiPhi) {
+    kpiPhi.textContent = `Φ = ${last.phi.toFixed(2)}`;
+    kpiPhi.style.color = last.phi >= 0.70 ? "#86EFAC" : "#7DD3FC";
+  }
+  if (kpiRev) {
+    kpiRev.textContent = `净营收 $${last.r_ext_b.toFixed(0)}B`;
+    kpiRev.style.color = "#FCD34D";
+  }
+  const tPhi = document.getElementById("vdTelPhi");
+  const tDeep = document.getElementById("vdTelDeep");
+  const tRev = document.getElementById("vdTelRev");
+  const tWave = document.getElementById("vdTelWave");
+  if (tPhi) {
+    tPhi.textContent = `${last.phi.toFixed(2)} ${dPhi >= 0.005 ? `(+${dPhi.toFixed(2)})` : ""}`;
+    tPhi.style.color = dPhi >= 0.02 ? "#22C55E" : "#38BDF8";
+  }
+  if (tDeep) {
+    tDeep.textContent = `${last.paid_deep_gw.toFixed(1)} GW`;
+    tDeep.style.color = "#FFFFFF";
+  }
+  if (tRev) {
+    tRev.textContent = `$${last.r_ext_b.toFixed(0)}B/年`;
+    tRev.style.color = "#F59E0B";
+  }
+  if (tWave) {
+    tWave.textContent = state.sim.double_wave ? "双波已激活" : "未触发双波";
+    tWave.style.color = state.sim.double_wave ? "#22C55E" : "#F87171";
+  }
+}
+
+function initVideoStage() {
+  document.documentElement.classList.add("stage-video");
+  document.body.classList.add("stage-video");
+  const stage = document.getElementById("stage");
+  stage.classList.add("stage-video");
+
+  const targetExp = (STAGE_EXP && CRN_EXPERIMENTS[STAGE_EXP]) ? STAGE_EXP : (STAGE_VIEW === "cld_us" ? "A" : (STAGE_VIEW === "curve_breakout" || STAGE_VIEW === "demo" ? "F" : "D"));
+  selectExperiment(targetExp);
+  state.stepIdx = 112;
+
+  if (STAGE_VIEW.startsWith("cld_")) {
+    stage.classList.add("sv-cld");
+    renderVideoCld(STAGE_VIEW);
+  } else if (STAGE_VIEW === "curve_base" || STAGE_VIEW === "curve_breakout") {
+    stage.classList.add("sv-curve");
+    drawVideoChart();
+  } else {
+    stage.classList.add("sv-demo");
+    // Inject minimal demo chrome (only exists in stage-video mode)
+    const topbar = document.createElement("div");
+    topbar.id = "videoDemoTopbar";
+    topbar.innerHTML = `
+      <div class="vd-top-left">
+        <span class="vd-exp-badge">${targetExp}组 · 反事实沙盘</span>
+        <span class="vd-title">拖动「深实体落地周期」观察 2025–2032 突围曲线</span>
+      </div>
+      <div class="vd-top-kpis">
+        <span class="vd-kpi" id="vdKpiPhi">Φ = —</span>
+        <span class="vd-kpi" id="vdKpiRev">净营收 $—</span>
+      </div>
+    `;
+    stage.insertBefore(topbar, stage.firstChild);
+
+    // Mark tau_deep_yr slider row & add crisp scale ticks
+    const tauInput = document.getElementById("sli_tau_deep_yr");
+    const tauRow = tauInput.closest(".sl-row");
+    tauRow.classList.add("hero-slider-row");
+    const ticks = document.createElement("div");
+    ticks.className = "hero-slider-ticks";
+    ticks.innerHTML = `
+      <span class="tick-2">2.0 年</span>
+      <span class="tick-3">3.0 年 突破</span>
+      <span class="tick-6">6.0 年 基准</span>
+      <span class="tick-8">8.0 年</span>
+    `;
+    tauRow.appendChild(ticks);
+
+    // Capture baseline trajectory at tau = 6.0 for ghost comparison & uplift band
+    const baseSim = simulateSFD(Object.assign({}, state.params, { tau_deep_yr: 6.0 }));
+    videoDemoBasePhi = baseSim.hist.map(d => d.phi);
+    videoDemoBaseLastPhi = baseSim.hist[baseSim.hist.length - 1].phi;
+    videoDemoBaseRext = baseSim.hist[baseSim.hist.length - 1].r_ext_b;
+
+    // Telemetry 2x2 tiles
+    const tabCtrl = document.getElementById("tabControls");
+    const tel = document.createElement("div");
+    tel.id = "videoDemoTelemetry";
+    tel.innerHTML = `
+      <div class="vd-tel-card"><div class="vd-tel-k">2032 单轨 Φ</div><div class="vd-tel-v" id="vdTelPhi">—</div></div>
+      <div class="vd-tel-card"><div class="vd-tel-k">深实体付费算力</div><div class="vd-tel-v" id="vdTelDeep">—</div></div>
+      <div class="vd-tel-card"><div class="vd-tel-k">2032 外部净营收</div><div class="vd-tel-v" id="vdTelRev">—</div></div>
+      <div class="vd-tel-card"><div class="vd-tel-k">双波突围状态</div><div class="vd-tel-v" id="vdTelWave">—</div></div>
+    `;
+    tabCtrl.appendChild(tel);
+
+    const hint = document.createElement("div");
+    hint.className = "vd-tel-hint";
+    hint.textContent = "口径：单轨沙盘终值（S12 的 0.604 为蒙特卡洛中位数）";
+    tabCtrl.appendChild(hint);
+
+    // Apply optional ?tau= parameter
+    const parsedTau = STAGE_TAU !== null ? parseFloat(STAGE_TAU) : 6.0;
+    if (!Number.isNaN(parsedTau)) {
+      state.params.tau_deep_yr = parsedTau;
+    }
+    syncControlsUI();
+    runSimAndRender();
+    updateVideoDemoUI();
+  }
+}
+
+// Init
+buildSliders();
+buildDiagram();
+wireEvents();
+selectExperiment("D");
+if (STAGE_VIDEO) initVideoStage();
+</script>
+</body>
+</html>

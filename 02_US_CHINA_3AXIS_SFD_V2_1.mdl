@@ -1,0 +1,528 @@
+{UTF-8}
+********************************************************
+	.Control
+********************************************************~
+		Simulation Control Parameters (SFD v2.1 POST-GPT-AUDIT FINAL)
+		Explicit Euler, dt=0.0625, Exact 1-to-1 mirror of 03_us_china_3axis_sim_mc_v2_1.py
+		Resolves ALL 5 P0s + 3 P1s from VIDEO-SD-011 (bot:主力-GPT audit).
+	|
+
+FINAL TIME  = 2032
+	~	Year
+	~	The final time for the simulation.
+	|
+
+INITIAL TIME  = 2025
+	~	Year
+	~	The initial time for the simulation.
+	|
+
+SAVEPER  = TIME STEP
+	~	Year [0,?]
+	~	The frequency with which output is stored.
+	|
+
+TIME STEP  = 0.0625
+	~	Year [0,?]
+	~	Unified time step (1/16 year).
+	|
+
+********************************************************
+	.Axis1_US_Power_and_Compute
+********************************************************~
+	B1 Slow Grid (RAND 33-77 GW, 2.5-3.5 yr) + B3 Capped BTM Valve (hard terminal <= 5 GW/yr).
+	P0-4 fixed: Symmetric US fleet busy utilization (0.65).
+	|
+
+US Power Init GW = 18
+	~	GW
+	~	2025 baseline US AI active power.
+	|
+
+US BTM Init GW = 2
+	~	GW
+	~	Cleanview 2026 active BTM baseline (~2 GW).
+	|
+
+US Grid Net Cap GW = 33
+	~	GW
+	~	RAND RBA3845-1 net reliable additions (33-77 GW).
+	|
+
+US Grid Delay Yr = 3.0
+	~	Year
+	~	Interconnection + LPT/GSU transformer delay (2.5-3.5 yr).
+	|
+
+US BTM Max Add GW Yr = 4.0
+	~	GW/Year
+	~	Physical annual BTM delivery cap (hard ceiling <= 5.0 GW/yr).
+	|
+
+US Grid Power Stock = INTEG( US Grid Inflow, US Power Init GW - US BTM Init GW )
+	~	GW
+	~	US front-of-meter active AI power stock.
+	|
+
+US Grid Added Cum = INTEG( US Grid Inflow, 0 )
+	~	GW
+	~	Cumulative front-of-meter net additions since 2025.
+	|
+
+US BTM Power Stock = INTEG( US BTM Inflow, US BTM Init GW )
+	~	GW
+	~	US behind-the-meter active AI power.
+	|
+
+US Total Power GW = US Grid Power Stock + US BTM Power Stock
+	~	GW
+	~	Total active US AI facility power.
+	|
+
+US PUE = MAX( 1.14, 1.25 - 0.015 * (Time - INITIAL TIME) )
+	~	Dmnl
+	~	US fleet average PUE.
+	|
+
+US Effective IT GW = US Total Power GW / US PUE
+	~	GW
+	~	US active IT-level compute power (post-PUE).
+	|
+
+US Rubin 1GW Mult = 2.0
+	~	Dmnl
+	~	Rubin dense FP8 per GW relative to GB200 (1.9-2.5x).
+	|
+
+US MFU = 0.24
+	~	Dmnl
+	~	US fleet model FLOPs utilization (0.18-0.28).
+	|
+
+US Util Rate = 0.65
+	~	Dmnl
+	~	P0-4 fixed: Symmetric US hyperscaler fleet busy utilization (0.55-0.75).
+	|
+
+FP8 Shift Logistic = 1 / ( 1 + EXP( -3.5 * (Time - 2027.2) ) )
+	~	Dmnl
+	~	2027 native FP8/FP4 transition curve.
+	|
+
+US FLOPS per Watt = EXP( (LN(MAX(1.2, US Rubin 1GW Mult)) / 2) * (Time - INITIAL TIME) ) * ( 1 + 0.35 * FP8 Shift Logistic )
+	~	Index
+	~	Normalized US fleet FLOPS/W (2025 GB200 = 1.0).
+	|
+
+Jevons Rebound Mult = 1 + 0.206 * ( 1 - EXP( -0.5 * (Time - INITIAL TIME) ) )
+	~	Dmnl
+	~	LBNL 2026 high-inference demand rebound (+20.6%).
+	|
+
+US Desired Power Add = 0.38 * US Total Power GW * US CapEx Throttle * Jevons Rebound Mult
+	~	GW/Year
+	~	Desired annual US AI power expansion.
+	|
+
+US Grid Inflow = MIN( 0.70 * US Desired Power Add, MAX( 0, US Grid Net Cap GW - US Grid Added Cum ) / US Grid Delay Yr )
+	~	GW/Year
+	~	Front-of-meter net additions constrained by RAND funnel and delay.
+	|
+
+US BTM Cap T = MIN( 5.0, US BTM Max Add GW Yr ) * ( 0.45 + 0.55 * MIN( 1, (Time - INITIAL TIME) / 3 ) )
+	~	GW/Year
+	~	Time-ramping physical BTM supply ceiling.
+	|
+
+US BTM Inflow = MIN( 5.0, MIN( MAX( 0, US Desired Power Add - US Grid Inflow ), US BTM Cap T * US CapEx Throttle ) )
+	~	GW/Year
+	~	Behind-the-meter power additions with terminal hard cap <= 5.0 GW/yr (P1-2 fixed).
+	|
+
+Algo Shared Index = 1.45 ^ ( Time - INITIAL TIME )
+	~	Index
+	~	Shared frontier algorithmic efficiency index.
+	|
+
+US Effective Compute = US Effective IT GW * US FLOPS per Watt * US MFU * US Util Rate * Algo Shared Index
+	~	ComputeUnit
+	~	US effective usable AI compute (symmetric utilization basis, P0-4 fixed).
+	|
+
+********************************************************
+	.Axis2_China_Fab_Wall_and_Psi_Observer
+********************************************************~
+	B2 Independent 7nm & HBM Yield Wall (2027 strictly locked at 0.80M).
+	Symmetric utilization (0.368->0.68). Psi non-loop observer with PUE ratio.
+	|
+
+CN Power Stock GW = INTEG( CN Power Inflow, 8.5 )
+	~	GW
+	~	China total AI facility power stock.
+	|
+
+CN Grid Delay Yr = 1.1
+	~	Year
+	~	220kV substation delivery delay.
+	|
+
+CN PUE = 1.19
+	~	Dmnl
+	~	China fleet average PUE.
+	|
+
+CN Power Inflow = ( 0.28 * CN Power Stock GW * CN CapEx Throttle * Jevons Rebound Mult ) / MAX( 0.5, CN Grid Delay Yr )
+	~	GW/Year
+	~	China grid facility expansion.
+	|
+
+CN Yield Prog = 1 / ( 1 + EXP( -1.25 * (Time - 2028.8) ) )
+	~	Dmnl
+	~	Logistic yield maturation curve.
+	|
+
+CN Wafer Yield 2026 = 0.30
+	~	Dmnl
+	~	Independent SMIC 7nm wafer yield baseline.
+	|
+
+CN Wafer Yield 2031 = 0.62
+	~	Dmnl
+	~	Independent 7nm yield 2031 target.
+	|
+
+CN HBM Yield 2026 = 0.30
+	~	Dmnl
+	~	Independent CXMT HBM3E yield baseline.
+	|
+
+CN HBM Yield 2031 = 0.58
+	~	Dmnl
+	~	Independent HBM3E yield 2031 target.
+	|
+
+CN Wafer Yield T = CN Wafer Yield 2026 + ( CN Wafer Yield 2031 - CN Wafer Yield 2026 ) * CN Yield Prog
+	~	Dmnl
+	~	Dynamic 7nm wafer yield.
+	|
+
+CN HBM Yield T = CN HBM Yield 2026 + ( CN HBM Yield 2031 - CN HBM Yield 2026 ) * CN Yield Prog
+	~	Dmnl
+	~	Dynamic HBM3E yield.
+	|
+
+CN HBM Yield 2027 = CN HBM Yield 2026 + ( CN HBM Yield 2031 - CN HBM Yield 2026 ) / ( 1 + EXP( -1.25 * (2027 - 2028.8) ) )
+	~	Dmnl
+	~	2027 HBM yield normalization anchor.
+	|
+
+CN HBM 2027 Cap M = 0.80
+	~	MUnits/Year
+	~	Strictly locked at 0.80M accelerators in 2027.
+	|
+
+CN HBM 2032 Mult = 1.75
+	~	Dmnl
+	~	Bounded logistic HBM expansion ceiling by 2032.
+	|
+
+CN HBM Ramp T = 1 / ( 1 + EXP( -1.1 * (Time - 2028.5) ) )
+	~	Dmnl
+	~	Bounded HBM fab capacity ramp.
+	|
+
+CN HBM Ramp 2027 = 1 / ( 1 + EXP( -1.1 * (2027 - 2028.5) ) )
+	~	Dmnl
+	~	2027 HBM ramp anchor.
+	|
+
+CN HBM Supply M Yr = IF THEN ELSE( Time < 2027, CN HBM 2027 Cap M * ( 0.72 + 0.28 * ((Time - INITIAL TIME) / 2) ), CN HBM 2027 Cap M * ( 1 + (CN HBM 2032 Mult - 1) * MAX(0, (CN HBM Ramp T - CN HBM Ramp 2027) / (1 - CN HBM Ramp 2027)) ) * ( CN HBM Yield T / MAX(0.15, CN HBM Yield 2027) ) )
+	~	MUnits/Year
+	~	CXMT HBM3E yield-adjusted annual accelerator supply ceiling.
+	|
+
+CN Wafer Supply M Yr = 0.95 * ( 1 + 0.22 * (Time - INITIAL TIME) ) * ( CN Wafer Yield T / MAX(0.15, CN Wafer Yield 2026) )
+	~	MUnits/Year
+	~	SMIC 7nm yield-adjusted annual accelerator supply ceiling.
+	|
+
+CN Chip Stock M = INTEG( CN Chip Inflow - CN Chip Retire, 1.20 )
+	~	MUnits
+	~	China active AI accelerator stock.
+	|
+
+CN Chip Inflow = MIN( CN Wafer Supply M Yr, CN HBM Supply M Yr ) * MIN( 1.15, CN CapEx Throttle )
+	~	MUnits/Year
+	~	MIN ceiling of independent 7nm wafer and HBM3E supply.
+	|
+
+CN Chip Retire = CN Chip Stock M / ( GPU Econ Life Yr + 0.5 )
+	~	MUnits/Year
+	~	Hardware retirement outflow.
+	|
+
+CN Effective IT GW = MIN( CN Power Stock GW / CN PUE, CN Chip Stock M * 1.35 )
+	~	GW
+	~	China active IT power capped by physical chip stock (1.35 GW per million accelerators).
+	|
+
+CN FP8 Eff Gap 2027 = 4.2
+	~	Dmnl
+	~	US/CN FLOPS/W gap after 2027 native FP8/FP4 shift.
+	|
+
+CN Eff Gap T = IF THEN ELSE( Time > 2029, MAX( 1.8, ( 2.22 + (CN FP8 Eff Gap 2027 - 2.22) * FP8 Shift Logistic ) * ( 1 - 0.08 * (Time - 2029) * (CN HBM Yield T / 0.60) ) ), 2.22 + (CN FP8 Eff Gap 2027 - 2.22) * FP8 Shift Logistic )
+	~	Dmnl
+	~	Dynamic US/CN hardware energy-efficiency gap.
+	|
+
+CN FLOPS per Watt = US FLOPS per Watt / CN Eff Gap T
+	~	Index
+	~	Normalized China fleet FLOPS/W.
+	|
+
+CN Util Rate T = MIN( 0.68, 0.368 + 0.045 * (Time - INITIAL TIME) )
+	~	Dmnl
+	~	China fleet busy utilization rate (symmetric with US Util Rate).
+	|
+
+CN Algo Edge Mult = 1 + 0.45 * EXP( -0.35 * MAX( 0, Time - 2026 ) )
+	~	Dmnl
+	~	Open-source diffusion limits proprietary algorithm hedge.
+	|
+
+CN Effective Compute = CN Effective IT GW * CN FLOPS per Watt * 0.28 * CN Util Rate T * Algo Shared Index * CN Algo Edge Mult
+	~	ComputeUnit
+	~	China effective usable AI compute.
+	|
+
+US CN Compute Ratio = US Effective Compute / MAX( 1e-006, CN Effective Compute )
+	~	Dmnl
+	~	Effective compute multiple (US / China, symmetric utilization basis).
+	|
+
+US Elec Price T = 115 + 38 * ( US BTM Power Stock / MAX( 1, US Total Power GW ) )
+	~	USD/MWh
+	~	Blended US electricity price including high-cost BTM power.
+	|
+
+CN Elec USD MWh = ( 0.39 / 7.2 ) * 1000
+	~	USD/MWh
+	~	China industrial electricity price in USD/MWh (~$54.17/MWh).
+	|
+
+Psi Power Cost Observer = ( CN Elec USD MWh / US Elec Price T ) * ( CN PUE / US PUE ) * ( US FLOPS per Watt / CN FLOPS per Watt )
+	~	Dmnl
+	~	Non-loop observer Psi (CN vs US unit-compute power cost, incl. PUE).
+	|
+
+********************************************************
+	.Axis3_Unified_EndUser_Rev_and_Capital_Brake
+********************************************************~
+	P0-2 fixed: Unified End-User Revenue ($18B/GW-yr x eta_infra=0.45 = $8.1B vs $8.5B TCO knife-edge).
+	P0-3 fixed: Split GPU dep ($5.0B scaled) + fixed infra ($2.9B unscaled) + unified US/CN power load=0.65.
+	P1-1 fixed: Smooth sigmoid tau transition at 2026.25.
+	|
+
+CN Rho External T = 0.25 + ( 0.48 - 0.25 ) / ( 1 + EXP( -0.8 * (Time - 2029) ) )
+	~	Dmnl
+	~	China external commercial paid share (0.25 -> 0.46).
+	|
+
+CN Unit Rev Discount = 0.60
+	~	Dmnl
+	~	China token price war discount vs global unit rev.
+	|
+
+Global Eff Supply GW = US Effective IT GW + CN Effective IT GW * CN Rho External T * CN Unit Rev Discount
+	~	GW
+	~	Global commercial paid-eligible IT supply.
+	|
+
+Base EndUser Rev Per GW B = 18.0
+	~	BillionUSD/(GW*Year)
+	~	P0-2 fixed: Unified end-user revenue per paid IT-GW ($14B-$24B).
+	|
+
+Price Floor EndUser GW B = 2.0
+	~	BillionUSD/(GW*Year)
+	~	End-user cash OpEx floor ($0.9B / eta 0.45 = $2.0B/GW-yr).
+	|
+
+Net GW Deflation Rate = 0.11
+	~	1/Year
+	~	B6 net per-GW revenue deflation post-2026.
+	|
+
+Idle Price Elast = 0.45
+	~	Dmnl
+	~	Extra price-war compression from idle compute capacity above 15%.
+	|
+
+Total Paid GW = Paid Fast GW + Paid Deep GW
+	~	GW
+	~	Total global external commercial paid compute stock.
+	|
+
+Idle Frac = MAX( 0, MIN( 0.90, 1 - Total Paid GW / MAX( 1, Global Eff Supply GW ) ) )
+	~	Dmnl
+	~	Unused / under-monetized fraction of commercial compute supply.
+	|
+
+Price Idx = MAX( Price Floor EndUser GW B / MAX( 1, Base EndUser Rev Per GW B ), EXP( -Net GW Deflation Rate * MAX( 0, Time - 2026 ) ) * EXP( -Idle Price Elast * MAX( 0, Idle Frac - 0.15 ) ) )
+	~	Dmnl
+	~	B6 0-stock net per-GW price index.
+	|
+
+Unit Rev Per GW = Base EndUser Rev Per GW B * Price Idx
+	~	BillionUSD/(GW*Year)
+	~	Current realized end-user annual revenue per paid GW.
+	|
+
+Ceil Fast B T = IF THEN ELSE( Time < 2026, 65 + (200 - 65) * (Time - INITIAL TIME), 200 + (450 - 200) * ( (1/(1+EXP(-1.15*(Time-2027.2))) - 1/(1+EXP(-1.15*(2026-2027.2)))) / (1 - 1/(1+EXP(-1.15*(2026-2027.2)))) ) )
+	~	BillionUSD/Year
+	~	Fast software/coding/API dollar pool ($200B in 2026 -> $450B by 2032).
+	|
+
+Ceil Deep B T = IF THEN ELSE( Time < 2026, 5 + (12 - 5) * (Time - INITIAL TIME), 12 + (70 - 12) * ( (1/(1+EXP(-0.95*(Time-2029.8))) - 1/(1+EXP(-0.95*(2026-2029.8)))) / (1 - 1/(1+EXP(-0.95*(2026-2029.8)))) ) )
+	~	BillionUSD/Year
+	~	Deep physical/bio/robotics dollar pool ($12B in 2026 -> $70B by 2032).
+	|
+
+Target Fast GW = MIN( Ceil Fast B T / MAX( Price Floor EndUser GW B, Unit Rev Per GW ), 0.88 * Global Eff Supply GW )
+	~	GW
+	~	Dynamic GW ceiling for fast channel.
+	|
+
+Target Deep GW = MIN( Ceil Deep B T / MAX( Price Floor EndUser GW B, Unit Rev Per GW ), MAX( 0, Global Eff Supply GW - Paid Fast GW ) )
+	~	GW
+	~	Dynamic GW ceiling for deep physical channel.
+	|
+
+Tau Fast Yr = 1.65
+	~	Year
+	~	Post-2026 fast software absorption delay.
+	|
+
+Tau Deep Yr = 6.0
+	~	Year
+	~	Deep physical industry absorption delay.
+	|
+
+Eff Tau Fast Yr = 0.40 + ( Tau Fast Yr - 0.40 ) / ( 1 + EXP( -12 * (Time - 2026.25) ) )
+	~	Year
+	~	P1-1 fixed: Smooth continuous transition from 2025-26 surge to post-2026 tau_fast.
+	|
+
+Paid Fast GW = INTEG( ( Target Fast GW - Paid Fast GW ) / Eff Tau Fast Yr, 3.0 )
+	~	GW
+	~	Fast software/coding/API commercial paid compute stock.
+	|
+
+Paid Deep GW = INTEG( ( Target Deep GW - Paid Deep GW ) / Tau Deep Yr, 0.3 )
+	~	GW
+	~	Deep physical/bio/robotics/manufacturing commercial paid compute stock.
+	|
+
+Alpha Circ T = 0.10 + ( 0.15 - 0.10 ) * MIN( 1, Time - INITIAL TIME )
+	~	Dmnl
+	~	Related-party circularity strip (10% -> 15%).
+	|
+
+R Ext Net Paid B = Total Paid GW * Unit Rev Per GW * ( 1 - Alpha Circ T )
+	~	BillionUSD/Year
+	~	Endogenous global net external paid end-user AI revenue.
+	|
+
+GPU Econ Life Yr = 4.5
+	~	Year
+	~	Economic life of AI GPUs (3.5-5.5 yr).
+	|
+
+Power Load Factor = 0.65
+	~	Dmnl
+	~	P0-3 fixed: Unified US & CN facility electricity load factor.
+	|
+
+Global Billable IT GW = US Effective IT GW + CN Effective IT GW
+	~	GW
+	~	Global IT-level infrastructure footprint (no unverified CN 1.05 markup).
+	|
+
+US Power Bill B = US Total Power GW * 0.00876 * US Elec Price T * Power Load Factor
+	~	BillionUSD/Year
+	~	Unified physical US facility electricity bill.
+	|
+
+CN Power Bill B = ( CN Effective IT GW * CN PUE ) * 0.00876 * CN Elec USD MWh * Power Load Factor
+	~	BillionUSD/Year
+	~	Unified physical China facility electricity bill.
+	|
+
+Global Annual Dep and Power Bill B = MAX( 1, Global Billable IT GW * ( 5.0 * ( 4.5 / GPU Econ Life Yr ) + 2.9 ) + US Power Bill B + CN Power Bill B )
+	~	BillionUSD/Year
+	~	P0-3 fixed: Split GPU dep ($5.0B scaled) + fixed infra ($2.9B unscaled) + unified US/CN power bills.
+	|
+
+Eta Infra = 0.45
+	~	Dmnl
+	~	Full-stack allocable infrastructure contribution rate (0.35-0.55).
+	|
+
+Phi Self Funding Ratio = ( R Ext Net Paid B * Eta Infra ) / Global Annual Dep and Power Bill B
+	~	Dmnl
+	~	Self-funding ratio Phi: Phi >= 1.0 crosses Economic Singularity.
+	|
+
+Credit Tightening = 0
+	~	Dmnl
+	~	Credit regime switch: 0 = Loose credit, 1 = Tight credit.
+	|
+
+Commit Ramp = 1 / ( 1 + EXP( -3.8 * (Time - 2026.5) ) )
+	~	Dmnl
+	~	Continuous CapEx discipline ramp.
+	|
+
+Phi Gap = 0.62 + 0.12 * Credit Tightening - Phi Self Funding Ratio
+	~	Dmnl
+	~	Positive gap indicates depreciation cliff pressure.
+	|
+
+Raw Target US Throttle = IF THEN ELSE( Phi Gap > 0, MAX( 0.20, 1 - 1.85 * Phi Gap * ( 1 + 0.55 * Credit Tightening ) ), IF THEN ELSE( Phi Self Funding Ratio >= 1.0, 1.28, 1.0 ) )
+	~	Dmnl
+	~	Unramped US CapEx valve target.
+	|
+
+Raw Target CN Throttle = IF THEN ELSE( Phi Gap > 0, MAX( 0.55, 1 - 0.55 * Phi Gap * 1.1 ), IF THEN ELSE( Phi Self Funding Ratio >= 1.0, 1.15, 1.0 ) )
+	~	Dmnl
+	~	Unramped China CapEx valve target.
+	|
+
+Target US Throttle = 1 + Commit Ramp * ( Raw Target US Throttle - 1 )
+	~	Dmnl
+	~	Smooth endogenous US CapEx throttle target.
+	|
+
+Target CN Throttle = 1 + Commit Ramp * ( Raw Target CN Throttle - 1 )
+	~	Dmnl
+	~	Smooth endogenous China CapEx throttle target.
+	|
+
+US CapEx Throttle = INTEG( ( Target US Throttle - US CapEx Throttle ) / 0.60, 1 )
+	~	Dmnl
+	~	Smoothed US capital expansion throttle.
+	|
+
+CN CapEx Throttle = INTEG( ( Target CN Throttle - CN CapEx Throttle ) / 0.90, 1 )
+	~	Dmnl
+	~	Smoothed China capital expansion throttle.
+	|
+
+\\\---/// Sketch information - do not modify anything except names
+V300  Do not put anything below this section - it will be ignored
+*View 1
+$192-192-192,0,Times New Roman|12||0-0-0|0-0-0|0-0-255|-1--1--1|-1--1--1|72,72,100,0
+///---\\\
+:L<%^E!@
+1:Current.vdf
